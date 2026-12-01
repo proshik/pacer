@@ -492,6 +492,63 @@
             cursor: default;
         }
 
+        /*
+         * Вход — рядом с языком и темой: та же пилюля (36 px, цель касания 44
+         * через ::before), но с рамкой, чтобы не спорить с нажатым сегментом.
+         * После входа на месте кнопки — имя и «Выйти».
+         */
+        .auth {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--bar);
+        }
+
+        .auth-btn,
+        .auth-out {
+            position: relative;
+            min-height: 36px;
+            padding: 0 var(--space-sm);
+            border: var(--hair) solid var(--line);
+            border-radius: var(--radius);
+            background: transparent;
+            color: var(--ink);
+            font: 600 var(--text-sm)/1 var(--font-body);
+            cursor: pointer;
+        }
+
+        .auth-btn::before,
+        .auth-out::before {
+            content: "";
+            position: absolute;
+            inset: -4px -6px;
+        }
+
+        .auth-btn:hover,
+        .auth-out:hover {
+            border-color: var(--ink);
+        }
+
+        .auth-btn:focus-visible,
+        .auth-out:focus-visible {
+            outline: 3px solid var(--focus);
+            outline-offset: 1px;
+        }
+
+        .auth-user {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            max-width: 24ch;
+            color: var(--muted);
+            font: 400 var(--text-sm)/1 var(--font-body);
+        }
+
+        #authName {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
         .masthead-controls {
             display: flex;
             align-items: center;
@@ -1779,7 +1836,12 @@
                 // Год берётся при загрузке; в 2020 году диапазона ещё нет.
                 copyright: (year = new Date().getFullYear()) => year > 2020 ? `© 2020–${year},` : "© 2020,",
                 author: "proshik",
-                sourceLink: "Исходный код на GitHub"
+                sourceLink: "Исходный код на GitHub",
+                login: "Войти",
+                loginTitle: "Войти через Telegram",
+                logout: "Выйти",
+                loginFailed: "Войти через Telegram не получилось.",
+                loginNotConfigured: "Вход не настроен — сервер не готов."
             },
             en: {
                 description: "Running calculator: time and pace for any distance, kilometer splits, a race prediction and VDOT.",
@@ -1882,7 +1944,12 @@
                 // Год берётся при загрузке; в 2020 году диапазона ещё нет.
                 copyright: (year = new Date().getFullYear()) => year > 2020 ? `© 2020–${year},` : "© 2020,",
                 author: "proshik",
-                sourceLink: "Source code on GitHub"
+                sourceLink: "Source code on GitHub",
+                login: "Log in",
+                loginTitle: "Log in with Telegram",
+                logout: "Log out",
+                loginFailed: "Could not log in with Telegram.",
+                loginNotConfigured: "Login isn't configured on the server."
             }
         };
 
@@ -1986,7 +2053,7 @@
 
         // Переключатели языка и темы работают и до загрузки калькулятора.
         function setInputsDisabled(disabled) {
-            document.querySelectorAll("input, button:not(.lang-option):not(.theme-toggle)").forEach((element) => {
+            document.querySelectorAll("input, button:not(.lang-option):not(.theme-toggle):not(.auth-btn):not(.auth-out)").forEach((element) => {
                 element.disabled = disabled;
             });
         }
@@ -2784,12 +2851,92 @@
             }
         }
 
-        // Имя из /api/v1/me; приветствие перерисовывается при смене языка.
+        // Имя из /api/v1/me (Mini App или вход Telegram); приветствие перерисовывается
+        // при смене языка. В браузере кнопка входа живёт в подвале со ссылкой.
         let greetingName = null;
+        let signedInUser = null;
 
         function renderGreeting() {
             if (greetingName) {
                 byId("lede").textContent = t("greeting", greetingName);
+            }
+        }
+
+        function renderAuth() {
+            const box = byId("authBox");
+            const login = byId("loginButton");
+            const logout = byId("logoutButton");
+            const status = byId("authStatus");
+            const name = byId("authName");
+
+            if (telegramLaunch.has("tgWebAppData")) {
+                // Внутри Telegram личность уже есть — кнопка входа не нужна.
+                box.hidden = true;
+                return;
+            }
+            box.hidden = false;
+            if (signedInUser) {
+                login.hidden = true;
+                logout.hidden = false;
+                status.hidden = false;
+                name.textContent = signedInUser;
+            } else {
+                login.hidden = false;
+                logout.hidden = true;
+                status.hidden = true;
+                name.textContent = "";
+            }
+        }
+
+        async function checkAuth() {
+            if (telegramLaunch.has("tgWebAppData")) {
+                // Личность внутри Telegram приходит в подписанном init data —
+                // кнопке входа здесь делать нечего.
+                renderAuth();
+                return true;
+            }
+            let signedIn = false;
+            try {
+                const response = await fetch("/api/v1/me", {credentials: "include"});
+                if (response.ok) {
+                    const user = (await response.json()).user;
+                    if (user && user.first_name) {
+                        greetingName = user.first_name;
+                        signedInUser = user.first_name;
+                        renderGreeting();
+                        signedIn = true;
+                    }
+                }
+            } catch (error) {
+                // Сервер недоступен (офлайн, сервер без входа) — просто не подписан.
+                signedIn = false;
+            }
+            renderAuth();
+            return signedIn;
+        }
+
+        function startLogin() {
+            location.href = "/auth/telegram";
+        }
+
+        async function finishLogout() {
+            try {
+                await fetch("/api/v1/auth/logout", {method: "POST", credentials: "include"});
+            } catch (error) {
+                console.error(error);
+            }
+            location.reload();
+        }
+
+        function applyLoginHint() {
+            const hint = new URLSearchParams(location.search).get("login");
+            if (hint) {
+                setText(byId("shareNote"), hint === "notconfigured" ? "loginNotConfigured" : "loginFailed");
+                try {
+                    history.replaceState(null, "", location.pathname + location.hash);
+                } catch (error) {
+                    // replaceState недоступен (например, песочница) — ссылка останется в адресной строке.
+                }
             }
         }
 
@@ -2816,15 +2963,19 @@
         const runsStorageKey = "pacer.runs";
         const maxSavedRuns = 50; // как на сервере
 
-        // На сервере — для вошедшего через Mini App, если сервер ведёт историю.
-        function serverRuns(initData) {
+        // На сервере — для вошедшего через Mini App или через вход Telegram в браузере,
+        // если сервер ведёт историю. initData есть только внутри Telegram.
+        function serverRuns() {
             const request = (method, path, body) => {
-                const headers = {Authorization: "tma " + initData};
+                const headers = {};
+                if (telegramLaunch.has("tgWebAppData")) {
+                    headers["Authorization"] = "tma " + telegramLaunch.get("tgWebAppData");
+                }
                 if (body) {
                     headers["Content-Type"] = "application/json";
                 }
 
-                return fetch(path, {method, headers, body: body ? JSON.stringify(body) : undefined});
+                return fetch(path, {method, headers, credentials: "include", body: body ? JSON.stringify(body) : undefined});
             };
 
             return {
@@ -2977,13 +3128,16 @@
             await refreshRuns();
         }
 
-        // Вошедшему через Mini App — история на сервере, если сервер её ведёт (без
-        // DB_PATH он отвечает 503); иначе расчёты хранятся в этом браузере.
-        // Хранилища не смешиваются. Без хранилища раздела нет.
-        async function startRuns(initData) {
-            if (initData) {
-                const server = serverRuns(initData);
+        // Вошедшему через Mini App (есть tgWebAppData) или через вход Telegram в
+        // браузере (kuka подписала /api/v1/me) — история на сервере, если сервер
+        // её ведёт (без DB_PATH он отвечает 503); анониму сервер не спрашивают,
+        // расчёт хранится в этом браузере. Хранилища не смешиваются. Без
+        // хранилища раздела нет.
+        async function startRuns(signedIn) {
+            const serverMode = telegramLaunch.has("tgWebAppData") || signedIn;
+            if (serverMode) {
                 try {
+                    const server = serverRuns();
                     const runs = await server.list();
                     if (runs) {
                         showRuns(server, runs);
@@ -3190,7 +3344,7 @@
             updateThemeToggle();
         }
 
-        document.addEventListener("DOMContentLoaded", function () {
+        document.addEventListener("DOMContentLoaded", async function () {
             const slider = getSlider();
 
             slider.addEventListener("input", function () {
@@ -3268,7 +3422,12 @@
             loadWASM();
             startTelegram();
             registerServiceWorker();
-            startRuns(telegramLaunch.get("tgWebAppData"));
+            const signedIn = await checkAuth();
+            startRuns(signedIn);
+
+            byId("loginButton").addEventListener("click", startLogin);
+            byId("logoutButton").addEventListener("click", finishLogout);
+            applyLoginHint();
         });
     </script>
 </head>
@@ -3286,6 +3445,13 @@
                 <button type="button" class="lang-option lang-auto" data-lang="auto" aria-pressed="true" aria-label="Как в системе" title="Как в системе" data-i18n="langAuto" data-i18n-label="langAutoHint" data-i18n-title="langAutoHint">Авто</button>
                 <button type="button" class="lang-option" data-lang="ru" lang="ru" title="Русский" aria-pressed="false">RU</button>
                 <button type="button" class="lang-option" data-lang="en" lang="en" title="English" aria-pressed="false">EN</button>
+            </div>
+            <div id="authBox" class="auth" hidden>
+                <button type="button" id="loginButton" class="auth-btn" data-i18n="login" data-i18n-label="loginTitle">Войти</button>
+                <span id="authStatus" class="auth-user" hidden>
+                    <span id="authName"></span>
+                    <button type="button" id="logoutButton" class="auth-out" data-i18n="logout">Выйти</button>
+                </span>
             </div>
         </div>
     </div>
@@ -3438,6 +3604,7 @@
         <p id="savedEmpty" class="section-note" data-i18n="savedEmpty">Сохраните расчёт, чтобы вернуться к нему перед стартом.</p>
         <ol id="savedList" class="saved-list"></ol>
     </section>
+
 </main>
 
 <footer class="colophon">

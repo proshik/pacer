@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pacer, макет редизайна</title>
+<meta name="description" content="Макет редизайна страницы Pacer: калькулятор темпа, раскладка, прогноз и тренировочные темпы.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@800&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Hallmark · v2.0.0 · mockup · redesign: full · shape: app screen · theme: sport (dealt 1/3, brand yellow #FFD21F kept as the fill) · signature: the race board, time and pace at scoreboard size over every kilometre */
+/* critique: one ink band carries the instrument and the splits; everything below it is a results sheet on paper, rules not cards */
+/* waive 19: the plan phrase with its dash is shared with the bot card and the link preview; copy kept verbatim */
+:root {
+    --paper: oklch(98% 0.005 250);
+    --paper-2: oklch(95% 0.006 250);
+    --paper-3: oklch(91.5% 0.007 250);
+    --ink: oklch(16% 0.08 260);
+    --ink-2: oklch(22% 0.06 258);
+    --muted: oklch(48% 0.02 250);
+    --rule: oklch(80% 0.008 250);
+    --rule-2: oklch(36% 0.06 255);
+    --mark: #FFD21F;
+    --mark-ink: oklch(16% 0.08 260);
+    --signal: #B8321F;
+    --focus: oklch(16% 0.08 260);
+
+    --band: oklch(16% 0.08 260);
+    --band-ink: oklch(97% 0.006 250);
+    --band-muted: oklch(76% 0.025 250);
+    --band-rule: oklch(32% 0.06 258);
+    --band-rule-2: oklch(60% 0.05 255);
+    --band-well: oklch(21% 0.075 260);
+    --band-focus: #FFD21F;
+
+    --font-display: "Fira Sans Extra Condensed", "Arial Narrow", sans-serif;
+    --font-body: "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --display-weight: 800;
+    --display-stretch: normal;
+
+    --radius: 4px;
+    --rule-hair: 1px;
+    --rule-bar: 2px;
+    --dur-micro: 120ms;
+    --ease: cubic-bezier(0.2, 0, 0, 1);
+
+    --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px;
+    --space-lg: 24px; --space-xl: 32px; --space-2xl: 48px; --space-3xl: 64px;
+
+    --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.125rem;
+    --text-xl: 1.375rem; --text-2xl: 1.75rem;
+    --text-head: clamp(1.75rem, 1.1rem + 2.6vw, 3.5rem);
+    --text-figure: clamp(4rem, 2rem + 6vw, 7rem);
+    --text-figure-s: clamp(2rem, 1.5rem + 1.6vw, 2.75rem);
+
+    --container: 1160px;
+    --gutter: clamp(16px, 4vw, 40px);
+    color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --paper: oklch(17% 0.03 258);
+        --paper-2: oklch(21% 0.035 258);
+        --paper-3: oklch(25% 0.04 258);
+        --ink: oklch(95% 0.008 250);
+        --ink-2: oklch(88% 0.01 250);
+        --muted: oklch(72% 0.02 250);
+        --rule: oklch(32% 0.035 258);
+        --rule-2: oklch(72% 0.04 255);
+        --signal: #F08A74;
+        --focus: #FFD21F;
+        --band: oklch(23% 0.055 260);
+        --band-rule: oklch(34% 0.05 258);
+        --band-well: oklch(27% 0.055 260);
+        color-scheme: dark;
+    }
+}
+:root[data-theme="dark"] {
+    --paper: oklch(17% 0.03 258);
+    --paper-2: oklch(21% 0.035 258);
+    --paper-3: oklch(25% 0.04 258);
+    --ink: oklch(95% 0.008 250);
+    --ink-2: oklch(88% 0.01 250);
+    --muted: oklch(72% 0.02 250);
+    --rule: oklch(32% 0.035 258);
+    --rule-2: oklch(72% 0.04 255);
+    --signal: #F08A74;
+    --focus: #FFD21F;
+    --band: oklch(23% 0.055 260);
+    --band-rule: oklch(34% 0.05 258);
+    --band-well: oklch(27% 0.055 260);
+    color-scheme: dark;
+}
+:root[data-fonts="system"] {
+    --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --display-weight: 750;
+    --display-stretch: condensed;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 var(--text-md)/1.5 var(--font-body);
+    -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--mark); color: var(--mark-ink); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.band :focus-visible { outline-color: var(--band-focus); }
+
+.wrap { width: 100%; max-width: calc(var(--container) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+
+.display {
+    font-family: var(--font-display);
+    font-weight: var(--display-weight);
+    font-stretch: var(--display-stretch);
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    line-height: 1.02;
+}
+.figure {
+    font-family: var(--font-display);
+    font-weight: var(--display-weight);
+    font-stretch: var(--display-stretch);
+    font-variant-numeric: tabular-nums;
+    line-height: 0.9;
+}
+.time { font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
+.label { font: 500 var(--text-sm)/1.3 var(--font-body); color: var(--muted); }
+.band .label { color: var(--band-muted); }
+
+/* ---------- top bar ---------- */
+.topbar { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: var(--space-md); }
+.wordmark { display: inline-flex; align-items: center; gap: var(--space-sm); color: var(--ink); text-decoration: none; font-size: var(--text-2xl); }
+.wordmark img { display: block; width: 32px; height: 32px; border-radius: 8px; }
+.lang-switch { display: inline-flex; border: var(--rule-hair) solid var(--rule); border-radius: var(--radius); padding: 2px; }
+.lang-option {
+    min-width: 44px; min-height: 36px; padding: 0 var(--space-sm);
+    border: 0; border-radius: 2px; background: transparent; color: var(--muted);
+    font: 600 var(--text-sm)/1 var(--font-body); cursor: pointer;
+    transition: background-color var(--dur-micro) var(--ease), color var(--dur-micro) var(--ease);
+}
+.lang-option:hover { color: var(--ink); background: var(--paper-2); }
+.lang-option:active { background: var(--paper-3); }
+.lang-option[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+/* ---------- plan line ---------- */
+.masthead { padding-block: var(--space-lg) var(--space-xl); }
+#planLine { margin: 0; font-size: var(--text-head); max-width: 24ch; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+#lede { margin: var(--space-sm) 0 0; color: var(--muted); max-width: 52ch; }
+
+/* ---------- the band ---------- */
+.band { background: var(--band); color: var(--band-ink); padding-block: var(--space-2xl) var(--space-xl); }
+.board { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-3xl); align-items: start; }
+
+.dist-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-md); }
+.dist-readout { font-size: var(--text-figure-s); }
+.dist-readout small { font: 500 var(--text-lg)/1 var(--font-body); color: var(--band-muted); margin-left: var(--space-2xs); }
+
+.track-wrap { position: relative; margin-top: var(--space-md); padding-bottom: var(--space-lg); }
+.track { -webkit-appearance: none; appearance: none; width: 100%; height: 32px; margin: 0; background: transparent; cursor: pointer; }
+.track::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--mark) 0 var(--fill), var(--band-rule-2) var(--fill) 100%); }
+.track::-moz-range-track { height: 4px; border-radius: 2px; background: var(--band-rule-2); }
+.track::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--mark); }
+.track::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -10px; border-radius: 50%; background: var(--mark); border: 3px solid var(--band); box-shadow: 0 0 0 2px var(--mark); }
+.track::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--mark); border: 3px solid var(--band); }
+.track-knee { position: absolute; left: 66.6%; bottom: 0; font: 500 var(--text-xs)/1 var(--font-body); color: var(--band-muted); transform: translateX(-50%); padding-top: var(--space-xs); border-left: var(--rule-hair) solid var(--band-rule-2); }
+
+.presets { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: var(--space-md) 0 0; padding: 0; list-style: none; }
+.preset-btn {
+    min-height: 40px; padding: 0 var(--space-sm);
+    border: var(--rule-hair) solid var(--band-rule-2); border-radius: var(--radius);
+    background: transparent; color: var(--band-ink);
+    font: 500 var(--text-md)/1 var(--font-body); cursor: pointer; white-space: nowrap;
+    transition: background-color var(--dur-micro) var(--ease), border-color var(--dur-micro) var(--ease);
+}
+.preset-btn:hover { background: var(--band-well); border-color: var(--band-ink); }
+.preset-btn:active { transform: translateY(1px); }
+.preset-btn[aria-pressed="true"] { background: var(--mark); border-color: var(--mark); color: var(--mark-ink); font-weight: 600; }
+.preset-btn:disabled { opacity: 0.55; cursor: not-allowed; background: transparent; }
+
+.exact { display: flex; align-items: center; gap: var(--space-sm); margin-top: var(--space-lg); }
+.exact input {
+    width: 9ch; min-height: 40px; padding: 0 var(--space-sm);
+    border: var(--rule-hair) solid var(--band-rule-2); border-radius: var(--radius);
+    background: var(--band-well); color: var(--band-ink);
+    font: 500 var(--text-md)/1 var(--font-mono); font-variant-numeric: tabular-nums; text-align: right;
+}
+.exact input:hover { border-color: var(--band-ink); }
+.exact input:focus-visible { outline-offset: -2px; }
+
+/* readouts */
+.readouts { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: var(--space-xl); }
+.readout-head { display: flex; align-items: baseline; gap: var(--space-xs); }
+.derived-note { font: 500 var(--text-xs)/1 var(--font-body); color: var(--band-ink); background: var(--band-well); border-radius: 2px; padding: var(--space-2xs) var(--space-xs); }
+.digits { display: flex; align-items: center; margin-top: var(--space-xs); font-size: var(--text-figure); }
+.digit { display: grid; justify-items: center; }
+.digit input {
+    width: 2ch; padding: 0; border: 0; border-radius: 2px; background: transparent; color: inherit;
+    font: inherit; font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch);
+    font-variant-numeric: tabular-nums; line-height: 0.95; text-align: center;
+}
+.digit input.w1 { width: 1ch; }
+.digit input:hover { background: var(--band-well); }
+.digit input:focus-visible { outline-offset: 0; }
+.colon { font-family: var(--font-display); font-weight: var(--display-weight); color: var(--band-muted); padding-inline: 0.04em; line-height: 0.95; }
+.unit { align-self: flex-end; white-space: nowrap; font: 500 var(--text-lg)/1 var(--font-body); color: var(--band-muted); margin: 0 0 0.6em var(--space-xs); }
+.is-derived .digit input { color: color-mix(in oklab, var(--band-ink) 70%, var(--band)); }
+.spin {
+    display: grid; place-items: center; width: 44px; height: 32px; padding: 0;
+    border: 0; border-radius: var(--radius); background: transparent; color: var(--band-muted); cursor: pointer;
+    transition: background-color var(--dur-micro) var(--ease), color var(--dur-micro) var(--ease);
+}
+.spin:hover { background: var(--band-well); color: var(--band-ink); }
+.spin:active { background: var(--band-rule); }
+.spin svg { width: 18px; height: 18px; }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); margin-top: var(--space-xl); padding-top: var(--space-lg); border-top: var(--rule-hair) solid var(--band-rule); }
+.btn {
+    min-height: 44px; padding: 0 var(--space-lg);
+    border: var(--rule-bar) solid transparent; border-radius: var(--radius);
+    font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch);
+    font-size: var(--text-lg); line-height: 1; text-transform: uppercase; white-space: nowrap; cursor: pointer;
+    transition: background-color var(--dur-micro) var(--ease), border-color var(--dur-micro) var(--ease), color var(--dur-micro) var(--ease);
+}
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+.btn--mark { background: var(--mark); color: var(--mark-ink); }
+.btn--mark:hover { background: color-mix(in oklab, var(--mark) 86%, var(--band-ink)); }
+.btn--line { border-color: var(--band-ink); background: transparent; color: var(--band-ink); }
+.btn--line:hover { background: var(--band-well); }
+#shareNote { margin: var(--space-sm) 0 0; font-size: var(--text-sm); color: var(--band-muted); min-height: 1lh; }
+
+/* splits */
+.splits { margin-top: var(--space-2xl); padding-top: var(--space-lg); border-top: var(--rule-bar) solid var(--band-rule-2); }
+.section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-xs) var(--space-lg); }
+.section-head h2 { margin: 0; font-size: var(--text-2xl); }
+.section-head p { margin: 0; color: var(--muted); font-size: var(--text-sm); }
+.band .section-head p { color: var(--band-muted); }
+#splitsList {
+    --cols: 4;
+    display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--rows), auto); grid-auto-flow: column;
+    column-gap: var(--space-xl); margin: var(--space-md) 0 0; padding: 0; list-style: none;
+}
+#splitsList li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-sm); border-top: var(--rule-hair) solid var(--band-rule); }
+#splitsList .km { font-size: var(--text-sm); color: var(--band-muted); }
+#splitsList .time { font-size: var(--text-lg); }
+#splitsList li.tick { box-shadow: inset 3px 0 0 var(--mark); }
+#splitsList li.tick .km { color: var(--band-ink); }
+#splitsList li.finish { background: var(--mark); color: var(--mark-ink); border-top-color: var(--mark); }
+#splitsList li.finish .km { color: var(--mark-ink); font-weight: 600; }
+
+/* ---------- sheet below ---------- */
+.sheet { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: var(--space-3xl); padding-block: var(--space-3xl); }
+.forecast-table { width: 100%; margin-top: var(--space-md); border-collapse: collapse; border-top: var(--rule-bar) solid var(--rule-2); border-bottom: var(--rule-bar) solid var(--rule-2); }
+.forecast-table th { padding: var(--space-xs) 0; text-align: right; font: 500 var(--text-sm)/1.3 var(--font-body); color: var(--muted); white-space: nowrap; }
+.forecast-table th:first-child, .forecast-table td:first-child { text-align: left; }
+.forecast-table td { padding: var(--space-sm) 0; border-top: var(--rule-hair) solid var(--rule); text-align: right; }
+.forecast-table td.time { font-size: var(--text-lg); padding-left: var(--space-lg); }
+.forecast-table tr.own td { background: var(--paper-2); font-weight: 600; }
+.forecast-table tr.own td:first-child { padding-left: var(--space-sm); box-shadow: inset 3px 0 0 var(--mark); }
+.forecast-table tr.own td:last-child { padding-right: var(--space-sm); }
+.own small { display: block; font: 400 var(--text-xs)/1.3 var(--font-body); color: var(--muted); }
+#forecastCaveat, #vdotCaveat { margin: var(--space-sm) 0 0; font-size: var(--text-sm); color: var(--muted); max-width: 56ch; }
+
+.vdot { padding-top: var(--space-2xs); }
+.vdot-figure { display: flex; align-items: baseline; gap: var(--space-sm); margin-top: var(--space-md); padding-top: var(--space-md); border-top: var(--rule-bar) solid var(--rule-2); }
+#vdotValue { font-size: clamp(4rem, 3rem + 3vw, 6rem); }
+
+.zones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: var(--space-lg) 0 0; border-top: var(--rule-bar) solid var(--rule-2); border-bottom: var(--rule-hair) solid var(--rule); }
+.zone { padding: var(--space-md) var(--space-lg) var(--space-lg); border-left: var(--rule-hair) solid var(--rule); }
+.zone:nth-child(odd) { border-left: 0; padding-left: 0; }
+.zone:nth-child(n+3) { border-top: var(--rule-hair) solid var(--rule); }
+.zone dt { font: 600 var(--text-md)/1.3 var(--font-body); }
+.zone dd { margin: 0; }
+.zone .pace { display: block; margin-top: var(--space-sm); font-size: var(--text-figure-s); white-space: nowrap; }
+.zone .pace small { font: 500 var(--text-sm)/1 var(--font-body); color: var(--muted); margin-left: var(--space-2xs); }
+.zone .note { display: block; margin-top: var(--space-xs); font-size: var(--text-sm); color: var(--muted); }
+
+/* saved */
+.saved { padding-bottom: var(--space-3xl); }
+#savedList { margin: var(--space-md) 0 0; padding: 0; list-style: none; border-top: var(--rule-bar) solid var(--rule-2); }
+#savedList li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: var(--space-lg); border-bottom: var(--rule-hair) solid var(--rule); }
+.saved-open { display: block; min-height: 48px; padding: var(--space-sm) 0; border: 0; background: transparent; color: var(--ink); font: 600 var(--text-md)/1.5 var(--font-body); text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; }
+.saved-open:hover { text-decoration-color: var(--ink); }
+.saved-open:active { color: var(--muted); }
+#savedList .time { font-size: var(--text-md); }
+#savedList .when { font-size: var(--text-sm); color: var(--muted); }
+.saved-delete { min-height: 44px; padding: 0 var(--space-sm); border: 0; border-radius: var(--radius); background: transparent; color: var(--muted); font: 500 var(--text-sm)/1 var(--font-body); cursor: pointer; }
+.saved-delete:hover { color: var(--signal); background: var(--paper-2); }
+.saved-delete:active { background: var(--paper-3); }
+
+/* ---------- mockup toolbar ---------- */
+.mock-bar { position: fixed; z-index: 10; right: 16px; bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); max-width: calc(100% - 32px); padding: var(--space-xs); border: var(--rule-hair) solid var(--rule); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-size: var(--text-sm); box-shadow: 0 8px 24px color-mix(in oklab, var(--ink) 18%, transparent); }
+.mock-bar[hidden] { display: none; }
+.mock-bar span { padding-inline: var(--space-xs); color: var(--muted); }
+.mock-bar button { min-height: 36px; padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--rule); border-radius: var(--radius); background: var(--paper-2); color: var(--ink); font: 500 var(--text-sm)/1 var(--font-body); cursor: pointer; }
+.mock-bar button:hover { border-color: var(--ink); }
+.mock-bar button:active { background: var(--paper-3); }
+
+/* ---------- narrow ---------- */
+@media (max-width: 60rem) {
+    .board, .sheet { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xl); }
+    #splitsList { --cols: 2; }
+}
+@media (max-width: 40rem) {
+    .band { padding-block: var(--space-xl); }
+    .presets { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); -webkit-mask-image: linear-gradient(to right, var(--band) calc(100% - 32px), transparent); mask-image: linear-gradient(to right, var(--band) calc(100% - 32px), transparent); }
+    .presets::-webkit-scrollbar { display: none; }
+    .readouts { gap: var(--space-md); }
+    .digits { font-size: clamp(2.75rem, 0.5rem + 11vw, 4rem); }
+    .spin { width: 36px; }
+    .unit { font-size: var(--text-sm); margin-left: var(--space-2xs); }
+    .actions .btn { flex: 1 1 100%; }
+    #savedList li { grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--space-sm); }
+    #savedList .when { display: none; }
+    .zone { padding-inline: var(--space-sm) 0; }
+    .zone .pace { font-size: var(--text-2xl); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; }
+    .btn:active, .preset-btn:active { transform: none; }
+}
+</style>
+</head>
+<body data-state="ready">
+<header class="wrap topbar">
+    <a class="wordmark display" href="#" aria-label="Pacer, на главную"><img src="icon.svg" width="32" height="32" alt="">Pacer</a>
+    <div class="lang-switch" role="group" aria-label="Язык">
+        <button class="lang-option" type="button" lang="ru" aria-pressed="true">RU</button>
+        <button class="lang-option" type="button" lang="en" aria-pressed="false">EN</button>
+    </div>
+</header>
+
+<main>
+    <section class="wrap masthead" aria-labelledby="planLine">
+        <h1 id="planLine" class="display">Полумарафон за&nbsp;1:38:48&nbsp;— это&nbsp;4:41 на&nbsp;километр</h1>
+        <p id="lede">Задайте дистанцию и время или темп, и Pacer посчитает второе.</p>
+    </section>
+
+    <section class="band" aria-label="Расчёт">
+        <div class="wrap">
+            <div class="board">
+                <div class="distance">
+                    <div class="dist-head">
+                        <h2 id="distance-title" class="label">Дистанция</h2>
+                        <output id="sliderReadout" class="figure dist-readout">21,097<small>км</small></output>
+                    </div>
+                    <div class="track-wrap">
+                        <input id="slider" class="track" type="range" min="0" max="1500" step="any" value="633" style="--fill: 42%" aria-labelledby="distance-title" aria-valuetext="21,097 километра">
+                        <span id="sliderKnee" class="track-knee">50 км</span>
+                    </div>
+                    <ul class="presets" aria-label="Дистанции">
+                        <li><button class="preset-btn" type="button" id="b1km" aria-pressed="false">1 км</button></li>
+                        <li><button class="preset-btn" type="button" id="b3km" aria-pressed="false">3 км</button></li>
+                        <li><button class="preset-btn" type="button" id="b5km" aria-pressed="false">5 км</button></li>
+                        <li><button class="preset-btn" type="button" id="b10km" aria-pressed="false">10 км</button></li>
+                        <li><button class="preset-btn" type="button" id="b21km" aria-pressed="true">Полумарафон</button></li>
+                        <li><button class="preset-btn" type="button" id="b42km" aria-pressed="false">Марафон</button></li>
+                        <li><button class="preset-btn" type="button" id="b50km" aria-pressed="false">50 км</button></li>
+                        <li><button class="preset-btn" type="button" id="b50mile" aria-pressed="false">50 миль</button></li>
+                        <li><button class="preset-btn" type="button" id="b100km" aria-pressed="false">100 км</button></li>
+                        <li><button class="preset-btn" type="button" id="b100mile" aria-pressed="false">100 миль</button></li>
+                    </ul>
+                    <label class="exact"><span class="label">Точно, в метрах</span><input id="distInput" type="text" inputmode="numeric" value="21097" autocomplete="off"></label>
+                </div>
+
+                <div class="race">
+                    <div class="readouts">
+                        <div id="timeReadout" class="readout">
+                            <div class="readout-head"><h2 id="time-title" class="label">Время</h2></div>
+                            <div class="digits">
+                                <div class="digit"><button class="spin" type="button" tabindex="-1" aria-label="Больше часов"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><input id="timeHourInput" class="w1" type="text" inputmode="numeric" value="1" aria-label="Часы"><button class="spin" type="button" tabindex="-1" aria-label="Меньше часов"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+                                <span class="colon">:</span>
+                                <div class="digit"><button class="spin" type="button" tabindex="-1" aria-label="Больше минут"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><input id="timeMinuteInput" type="text" inputmode="numeric" value="38" aria-label="Минуты"><button class="spin" type="button" tabindex="-1" aria-label="Меньше минут"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+                                <span class="colon">:</span>
+                                <div class="digit"><button class="spin" type="button" tabindex="-1" aria-label="Больше секунд"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><input id="timeSecondInput" type="text" inputmode="numeric" value="48" aria-label="Секунды"><button class="spin" type="button" tabindex="-1" aria-label="Меньше секунд"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+                            </div>
+                        </div>
+                        <div id="paceReadout" class="readout is-derived">
+                            <div class="readout-head"><h2 id="pace-title" class="label">Темп</h2><span class="derived-note">рассчитан</span></div>
+                            <div class="digits">
+                                <div class="digit"><button class="spin" type="button" tabindex="-1" aria-label="Больше минут"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><input id="paceMinuteInput" class="w1" type="text" inputmode="numeric" value="4" aria-label="Минуты на километр"><button class="spin" type="button" tabindex="-1" aria-label="Меньше минут"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+                                <span class="colon">:</span>
+                                <div class="digit"><button class="spin" type="button" tabindex="-1" aria-label="Больше секунд"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><input id="paceSecondInput" type="text" inputmode="numeric" value="41" aria-label="Секунды на километр"><button class="spin" type="button" tabindex="-1" aria-label="Меньше секунд"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+                                <span class="unit">/км</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <button id="saveButton" class="btn btn--mark" type="button">Сохранить расчёт</button>
+                        <button id="shareButton" class="btn btn--line" type="button">Скопировать ссылку</button>
+                    </div>
+                    <p id="shareNote">В ссылке сохраняются дистанция и время.</p>
+                </div>
+            </div>
+
+            <div class="splits" aria-labelledby="band-title">
+                <div class="section-head">
+                    <h2 id="band-title" class="display">Раскладка по километрам</h2>
+                    <p>Время от старта при ровном темпе.</p>
+                </div>
+                <ol id="splitsList" style="--rows: 6"></ol>
+            </div>
+        </div>
+    </section>
+
+    <div class="wrap sheet">
+        <section aria-labelledby="forecast-title">
+            <div class="section-head"><h2 id="forecast-title" class="display">Прогноз по этому результату</h2></div>
+            <table class="forecast-table">
+                <thead><tr><th scope="col">Дистанция</th><th scope="col">Ригель</th><th scope="col">Кэмерон</th></tr></thead>
+                <tbody id="predictBody">
+                    <tr><td>1 км</td><td class="time">3:54</td><td class="time">3:38</td></tr>
+                    <tr><td>3 км</td><td class="time">12:30</td><td class="time">12:26</td></tr>
+                    <tr><td>5 км</td><td class="time">21:29</td><td class="time">21:31</td></tr>
+                    <tr><td>10 км</td><td class="time">44:47</td><td class="time">44:49</td></tr>
+                    <tr class="own"><td>Полумарафон<small>ваша дистанция</small></td><td class="time">1:38:48</td><td class="time">1:38:48</td></tr>
+                    <tr><td>Марафон</td><td class="time">3:26:00</td><td class="time">3:29:57</td></tr>
+                </tbody>
+            </table>
+            <p id="forecastCaveat">Две модели дают вилку: чем дальше дистанция от вашей, тем шире разброс.</p>
+        </section>
+
+        <section class="vdot" aria-labelledby="vdot-title" id="vdotBody">
+            <div class="section-head"><h2 id="vdot-title" class="display">Форма и тренировочные темпы</h2></div>
+            <div class="vdot-figure"><span class="label">VDOT</span><span id="vdotValue" class="figure">45,8</span></div>
+            <p id="vdotCaveat">Если этот результат — забег в полную силу, такие темпы подойдут для тренировок.</p>
+            <dl id="zonesList" class="zones">
+                <div class="zone"><dt>Лёгкий</dt><dd><span class="figure pace">5:15–6:17<small>/км</small></span><span class="note">основной объём, в этом темпе можно разговаривать</span></dd></div>
+                <div class="zone"><dt>Марафонский</dt><dd><span class="figure pace">4:52<small>/км</small></span></dd></div>
+                <div class="zone"><dt>Пороговый</dt><dd><span class="figure pace">4:34<small>/км</small></span><span class="note">темповые отрезки</span></dd></div>
+                <div class="zone"><dt>Интервальный</dt><dd><span class="figure pace">4:11<small>/км</small></span><span class="note">отрезки по 3–5 минут</span></dd></div>
+            </dl>
+        </section>
+    </div>
+
+
+    <section id="savedSection" class="wrap saved" aria-labelledby="saved-title">
+        <div class="section-head">
+            <h2 id="saved-title" class="display">Сохранённые расчёты</h2>
+            <p id="savedEmpty" hidden>Сохраните расчёт, чтобы вернуться к нему перед стартом.</p>
+        </div>
+        <ul id="savedList">
+            <li><button class="saved-open" type="button">Полумарафон</button><span class="time">1:38:48</span><span class="when">10 сентября</span><button class="saved-delete" type="button">Удалить</button></li>
+            <li><button class="saved-open" type="button">Марафон</button><span class="time">3:29:00</span><span class="when">2 сентября</span><button class="saved-delete" type="button">Удалить</button></li>
+        </ul>
+    </section>
+</main>
+
+<div class="mock-bar" role="group" aria-label="Настройки макета">
+    <span>Макет</span>
+    <button type="button" id="mockTheme">Тёмная тема</button>
+    <button type="button" id="mockFonts">Системные шрифты</button>
+</div>
+
+<script>
+const splits = [281,562,843,1124,1405,1686,1967,2248,2529,2810,3091,3372,3653,3934,4215,4496,4777,5058,5339,5620,5901];
+const fmt = (s) => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; const mm = String(m).padStart(h ? 2 : 1, "0"); return (h ? h + ":" : "") + mm + ":" + String(x).padStart(2, "0"); };
+const list = document.getElementById("splitsList");
+splits.forEach((s, i) => {
+    const km = i + 1, li = document.createElement("li");
+    if (km % 5 === 0) li.className = "tick";
+    li.innerHTML = `<span class="km">${km} км</span><span class="time">${fmt(s)}</span>`;
+    list.append(li);
+});
+const fin = document.createElement("li");
+fin.className = "finish";
+fin.innerHTML = `<span class="km">Финиш</span><span class="time">1:38:48</span>`;
+list.append(fin);
+const setRows = () => { const cols = matchMedia("(max-width: 60rem)").matches ? 2 : 4; list.style.setProperty("--rows", Math.ceil(list.children.length / cols)); };
+setRows(); addEventListener("resize", setRows);
+
+document.querySelectorAll(".preset-btn").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".preset-btn").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+}));
+document.querySelectorAll(".lang-option").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".lang-option").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+}));
+const root = document.documentElement;
+const darkNow = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+const themeBtn = document.getElementById("mockTheme"), fontBtn = document.getElementById("mockFonts");
+const syncLabels = () => { themeBtn.textContent = darkNow() ? "Светлая тема" : "Тёмная тема"; fontBtn.textContent = root.dataset.fonts === "system" ? "Шрифты Pacer" : "Системные шрифты"; };
+themeBtn.addEventListener("click", () => { root.dataset.theme = darkNow() ? "light" : "dark"; syncLabels(); });
+fontBtn.addEventListener("click", () => { if (root.dataset.fonts === "system") delete root.dataset.fonts; else root.dataset.fonts = "system"; syncLabels(); });
+const q = new URLSearchParams(location.search);
+if (q.get("theme")) root.dataset.theme = q.get("theme");
+if (q.get("fonts")) root.dataset.fonts = q.get("fonts");
+if (q.get("bar") === "0") document.querySelector(".mock-bar").hidden = true;
+syncLabels();
+</script>
+</body>
+</html>

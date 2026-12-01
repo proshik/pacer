@@ -187,3 +187,47 @@ func TestParseWebhookCheckInterval(t *testing.T) {
 		})
 	}
 }
+
+func TestNewTelegramLoginDefaultsAndDisabled(t *testing.T) {
+	t.Setenv("TELEGRAM_OAUTH_BASE_URL", "")
+	t.Setenv("TELEGRAM_EXPECTED_ISSUER", "")
+	t.Setenv("TELEGRAM_CLIENT_ID", "")
+	t.Setenv("TELEGRAM_CLIENT_SECRET", "")
+	t.Setenv("SESSION_SECRET", "")
+
+	client, key, err := newTelegramLogin("https://pacer.example.com", "token")
+	if err != nil {
+		t.Fatalf("login with creds unset: %v", err)
+	}
+	if client != nil {
+		t.Errorf("client = %+v, want nil when client id/secret are unset", client)
+	}
+	if len(key) != 32 {
+		t.Errorf("session key length = %d, want 32 (sha256)", len(key))
+	}
+
+	// Explicit base URL and issuer override the defaults; creds build the client.
+	t.Setenv("TELEGRAM_OAUTH_BASE_URL", "https://oauth.local.test")
+	t.Setenv("TELEGRAM_EXPECTED_ISSUER", "https://oauth.local.test")
+	t.Setenv("TELEGRAM_CLIENT_ID", "client-1")
+	t.Setenv("TELEGRAM_CLIENT_SECRET", "secret")
+	client, key, err = newTelegramLogin("https://pacer.example.com", "token")
+	if err != nil {
+		t.Fatalf("login with overrides: %v", err)
+	}
+	if client == nil {
+		t.Fatal("client = nil, want built when creds are set")
+	}
+	if got := client.RedirectURI(); got != "https://pacer.example.com/auth/telegram/callback" {
+		t.Errorf("redirect uri = %q", got)
+	}
+}
+
+func TestNewTelegramLoginHalfCredentialsFail(t *testing.T) {
+	t.Setenv("TELEGRAM_CLIENT_ID", "client-1")
+	t.Setenv("TELEGRAM_CLIENT_SECRET", "")
+
+	if _, _, err := newTelegramLogin("https://pacer.example.com", "token"); err == nil {
+		t.Error("half credentials: want error, got nil")
+	}
+}

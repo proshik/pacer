@@ -173,6 +173,7 @@
 - [ ] Собрать компонент `wasip2` и сгенерировать браузерную сторону через `jco transpile`.
 - [ ] Разбор GPX/FIT в браузере с поправкой на рельеф.
 
+<<<<<<< HEAD
 ### 16) Редизайн страницы (Hallmark, тема Sport)
 - [x] Новая система по согласованному макету: прохладная бумага, сине-чёрный текст, узкие прописные заголовки, жёлтый `#FFD21F` только заливкой.
 - [x] Одна тёмная полоса-табло со своими токенами `--strip-*`: дистанция, время и темп, кнопки и раскладка сеткой (4 колонки, на телефоне 2), риска на 5-м км, финиш жёлтым.
@@ -185,6 +186,14 @@
 - [x] Переключатель светлой и тёмной темы рядом с RU | EN: выбор в `pacer.theme`, `data-theme` до первой отрисовки, в Mini App скрыт; проверка `theme.mjs`.
 - [x] Режим «Авто» у языка (`Авто | RU | EN`, сброс `pacer.lang`, `languagechange`) и у темы (кнопка по кругу «Авто → Светлая → Тёмная»); шапка в одну строку на 320 px.
 - [ ] Проверить страницу в Safari и Firefox (псевдоэлементы ползунка) и в живом клиенте Telegram.
+=======
+### 16) Этап 3. Вход через Telegram для обычного браузера + серверная история без Mini App
+- [x] `pkg/telegramauth`: OIDC-клиент `oauth.telegram.org` (authorization code + PKCE, строгие `iss`/`aud`/`exp`/`id`, сессия — HMAC-кука `pacer_session`, HttpOnly SameSite=Lax, `Secure` при `DEBUG=false`, 24 ч; состояние в БД не пишется). Подпись `id_token` не проверяется (TLS до `/token`, как у pochitushki/makeMe) — решение зафиксированное.
+- [x] Маршруты `GET /auth/telegram`, `GET /auth/telegram/callback`, `POST /api/v1/auth/logout`; `/api/v1/me` и `/api/v1/runs` принимают и `Authorization: tma`, и куку (тот же Telegram ID — история Mini App и браузера общая). Без `TELEGRAM_CLIENT_ID`/`TELEGRAM_CLIENT_SECRET` вход выключен (`302 ?login=notconfigured`), Mini App не меняется.
+- [x] Страница: в обычном браузере подвал с «Войти через Telegram» → `/auth/telegram` → после входа имя + «Выйти», раздел сохранённых расчётов работает от серверной SQLite-истории; `?login=` показывается строкой и убирается из адреса; в Mini App (есть `tgWebAppData`) кнопки нет.
+- [x] Krill: том `data:/data` уже есть у `pacer` на ams (ежедневный бэкап в b2); на msk том не включён — деплой-шаг владельца (`service.md` обновлён). Переменные входа — секреты Krill.
+- [x] Проверки: `go test -race`, vet, fmt; браузерная проверка `scripts/checks/login.mjs` (9/9). Живой вход против oauth.telegram.org и BotFather Login Widget — UNVERIFIED (кредов нет).
+>>>>>>> d1d46a8 (add Telegram login for plain browsers and shared server history)
 
 ## Validation
 - [x] Run: `go test -race ./ ./pkg/...`
@@ -196,6 +205,7 @@
 - [ ] Manually verify distance presets, slider sync, pace/time recalculation, and invalid input handling.
 
 ## Status Log
+- 2026-12-01: Вход через Telegram для обычного браузера (ветка `telegram-login`): `pkg/telegramauth` (OIDC-клиент `oauth.telegram.org` тем же контрактом, что pochitushki/makeMe, stateless-кука `pacer_session`), маршруты `/auth/telegram*` + `POST /api/v1/auth/logout`, `/api/v1/me` и `/api/v1/runs` принимают и initData, и куку (история Mini App и браузера общая по Telegram ID), кнопка входа на странице вне Telegram, `?login=`-подсказка с очисткой запроса, Krill-том для msk задокументирован в `deploy-pacer-msk-link` (код не трогает Krill). Раскомментированные переменные `TELEGRAM_*`/`SESSION_SECRET` в `.env.example`, README и AGENTS.md. Вход напрямую, без дополнительного сервиса-посредника. `go test -race`, vet, fmt — PASS; `scripts/checks/login.mjs` 9/9. Живой вход против oauth.telegram.org — UNVERIFIED (кредов BotFather нет).
 - 2026-04-23: Added plan file and started implementation.
 - 2026-04-23: Upgraded Go baseline to `1.26` and refreshed Docker/build scripts.
 - 2026-04-23: Implemented UI refresh and client-side validation/error states.

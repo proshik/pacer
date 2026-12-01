@@ -1,0 +1,204 @@
+- main [ref=f11e2]:
+  - generic [ref=f11e3]:
+    - generic [ref=f11e4]:
+      - paragraph [ref=f11e5]: Pacer
+      - generic [ref=f11e6]:
+        - group "Язык" [ref=f11e7]:
+          - button "RU" [pressed] [ref=f11e8]
+          - button "EN" [ref=f11e9] [cursor=pointer]
+        - generic [ref=f11e11]:
+          - generic [ref=f11e12]: Демо
+          - button "Выйти" [ref=f11e13] [cursor=pointer]
+    - heading "Полумарафон за 1:25:39 — это 4:04 на километр" [level=1] [ref=f11e14]
+    - paragraph [ref=f11e15]: Демо, задайте дистанцию и время или темп, и Pacer посчитает второе.
+  - region "Дистанция" [ref=f11e16]:
+    - generic [ref=f11e17]:
+      - heading "Дистанция" [level=2] [ref=f11e18]
+      - paragraph [ref=f11e19]: 21,097 км
+    - generic [ref=f11e20]:
+      - slider "Дистанция" [ref=f11e21] [cursor=pointer]: "421.94"
+      - generic [aria-hidden]: 50 км
+    - group "Популярные дистанции" [ref=f11e22]:
+      - button "1 км" [ref=f11e23] [cursor=pointer]
+      - button "3 км" [ref=f11e24] [cursor=pointer]
+      - button "5 км" [ref=f11e25] [cursor=pointer]
+      - button "10 км" [ref=f11e26] [cursor=pointer]
+      - button "Полумарафон" [pressed] [ref=f11e27] [cursor=pointer]
+      - button "Марафон" [ref=f11e28] [cursor=pointer]
+      - button "50 км" [ref=f11e29] [cursor=pointer]
+      - button "50 миль" [ref=f11e30] [cursor=pointer]
+      - button "100 км" [ref=f11e31] [cursor=pointer]
+      - button "100 миль" [ref=f11e32] [cursor=pointer]
+    - paragraph [ref=f11e33]:
+      - generic [ref=f11e34]: Точно, в метрах
+      - spinbutton "Точно, в метрах" [ref=f11e35]: "21097"
+  - region "Время и темп" [ref=f11e36]:
+    - group "Время" [ref=f11e37]:
+      - heading "Время" [level=2] [ref=f11e38]
+      - generic [ref=f11e40]:
+        - generic [ref=f11e41]:
+          - button "Больше часов" [ref=f11e42] [cursor=pointer]
+          - textbox "Часы" [ref=f11e43]: "1"
+          - button "Меньше часов" [ref=f11e44] [cursor=pointer]
+        - generic [aria-hidden] [ref=f11e45]: ":"
+        - generic [ref=f11e46]:
+          - button "Больше минут" [ref=f11e47] [cursor=pointer]
+          - textbox "Минуты" [ref=f11e48]: "25"
+          - button "Меньше минут" [ref=f11e49] [cursor=pointer]
+        - generic [aria-hidden] [ref=f11e50]: ":"
+        - generic [ref=f11e51]:
+          - button "Больше секунд" [ref=f11e52] [cursor=pointer]
+          - textbox "Секунды" [ref=f11e53]: "39"
+          - button "Меньше секунд" [ref=f11e54] [cursor=pointer]
+    - group "Темп рассчитан" [ref=f11e55]:
+      - heading "Темп рассчитан" [level=2] [ref=f11e56]:
+        - generic [ref=f11e57]: Темп
+        - generic [ref=f11e58]: рассчитан
+      - generic [ref=f11e59]:
+        - generic [ref=f11e60]:
+          - button "Больше минут темпа" [ref=f11e61] [cursor=pointer]
+          - textbox "Минуты темпа" [ref=f11e62]: "4"
+          - button "Меньше минут темпа" [ref=f11e63] [cursor=pointer]
+        - generic [aria-hidden] [ref=f11e64]: ":"
+        - generic [ref=f11e65]:
+          - button "Больше секунд темпа" [ref=f11e66] [cursor=pointer]
+          - textbox "Секунды темпа" [ref=f11e67]: "04"
+          - button "Меньше секунд темпа" [ref=f11e68] [cursor=pointer]
+        - generic [ref=f11e69]: /км
+    - paragraph [ref=f11e70]: Время 1:25:39, темп 4:04 на километр.
+  - region "Раскладка по километрам" [ref=f11e71]:
+    - heading "Раскладка по километрам" [level=2] [ref=f11e72]
+    - paragraph [ref=f11e73]: Время от старта при ровном темпе.
+    - list [ref=f11e74]:
+      - listitem [ref=f11e75]:
+        - generic [ref=f11e76]: 1 км
+        - generic [ref=f11e77]: 4:04
+      - listitem [ref=f11e78]:
+        - generic [ref=f11e79]: 2 км
+        - generic [ref=f11e80]: 8:07
+      - listitem [ref=f11e81]:
+        - generic [ref=f11e82]: 3 км
+        - generic [ref=f11e83]: 12:11
+      - listitem [ref=f11e84]:
+        - generic [ref=f11e85]: 4 км
+        - generic [ref=f11e86]: 16:14
+      - listitem [ref=f11e87]:
+        - generic [ref=f11e88]: 5 км
+        - generic [ref=f11e89]: 20:18
+      - listitem [ref=f11e90]:
+        - generic [ref=f11e91]: 6 км
+        - generic [ref=f11e92]: 24:22
+      - listitem [ref=f11e93]:
+        - generic [ref=f11e94]: 7 км
+        - generic [ref=f11e95]: 28:25
+      - listitem [ref=f11e96]:
+        - generic [ref=f11e97]: 8 км
+        - generic [ref=f11e98]: 32:29
+      - listitem [ref=f11e99]:
+        - generic [ref=f11e100]: 9 км
+        - generic [ref=f11e101]: 36:32
+      - listitem [ref=f11e102]:
+        - generic [ref=f11e103]: 10 км
+        - generic [ref=f11e104]: 40:36
+      - listitem [ref=f11e105]:
+        - generic [ref=f11e106]: 11 км
+        - generic [ref=f11e107]: 44:39
+      - listitem [ref=f11e108]:
+        - generic [ref=f11e109]: 12 км
+        - generic [ref=f11e110]: 48:43
+      - listitem [ref=f11e111]:
+        - generic [ref=f11e112]: 13 км
+        - generic [ref=f11e113]: 52:47
+      - listitem [ref=f11e114]:
+        - generic [ref=f11e115]: 14 км
+        - generic [ref=f11e116]: 56:50
+      - listitem [ref=f11e117]:
+        - generic [ref=f11e118]: 15 км
+        - generic [ref=f11e119]: 1:00:54
+      - listitem [ref=f11e120]:
+        - generic [ref=f11e121]: 16 км
+        - generic [ref=f11e122]: 1:04:57
+      - listitem [ref=f11e123]:
+        - generic [ref=f11e124]: 17 км
+        - generic [ref=f11e125]: 1:09:01
+      - listitem [ref=f11e126]:
+        - generic [ref=f11e127]: 18 км
+        - generic [ref=f11e128]: 1:13:05
+      - listitem [ref=f11e129]:
+        - generic [ref=f11e130]: 19 км
+        - generic [ref=f11e131]: 1:17:08
+      - listitem [ref=f11e132]:
+        - generic [ref=f11e133]: 20 км
+        - generic [ref=f11e134]: 1:21:12
+      - listitem [ref=f11e135]:
+        - generic [ref=f11e136]: 21 км
+        - generic [ref=f11e137]: 1:25:15
+      - listitem [ref=f11e138]:
+        - generic [ref=f11e139]: Финиш
+        - generic [ref=f11e140]: 1:25:39
+  - region "Прогноз по этому результату" [ref=f11e141]:
+    - heading "Прогноз по этому результату" [level=2] [ref=f11e142]
+    - paragraph [ref=f11e143]: "Две модели дают вилку: чем дальше дистанция от вашей, тем шире разброс."
+    - table [ref=f11e145]:
+      - rowgroup [ref=f11e146]:
+        - row [ref=f11e147]:
+          - columnheader "Дистанция" [ref=f11e148]
+          - columnheader "Ригель" [ref=f11e149]
+          - columnheader "Кэмерон" [ref=f11e150]
+      - rowgroup [ref=f11e151]:
+        - row [ref=f11e152]:
+          - rowheader "1 км" [ref=f11e153]
+          - cell "3:23" [ref=f11e154]
+          - cell "3:09" [ref=f11e155]
+        - row [ref=f11e156]:
+          - rowheader "3 км" [ref=f11e157]
+          - cell "10:50" [ref=f11e158]
+          - cell "10:46" [ref=f11e159]
+        - row [ref=f11e160]:
+          - rowheader "5 км" [ref=f11e161]
+          - cell "18:37" [ref=f11e162]
+          - cell "18:39" [ref=f11e163]
+        - row [ref=f11e164]:
+          - rowheader "10 км" [ref=f11e165]
+          - cell "38:49" [ref=f11e166]
+          - cell "38:51" [ref=f11e167]
+        - row [ref=f11e168]:
+          - rowheader "Полумарафон ваша дистанция" [ref=f11e169]
+          - cell "1:25:39" [ref=f11e170]
+          - cell "1:25:39" [ref=f11e171]
+        - row [ref=f11e172]:
+          - rowheader "Марафон" [ref=f11e173]
+          - cell "2:58:35" [ref=f11e174]
+          - cell "3:02:01" [ref=f11e175]
+  - region "Форма и тренировочные темпы" [ref=f11e176]:
+    - heading "Форма и тренировочные темпы" [level=2] [ref=f11e177]
+    - generic [ref=f11e178]:
+      - paragraph [ref=f11e179]: VDOT54,0
+      - paragraph [ref=f11e180]: Если этот результат — забег в полную силу, такие темпы подойдут для тренировок.
+      - generic [ref=f11e181]:
+        - term [ref=f11e182]:
+          - text: Лёгкий
+          - generic [ref=f11e183]: основной объём, в этом темпе можно разговаривать
+        - definition [ref=f11e184]: 4:36–5:31 /км
+        - term [ref=f11e185]: Марафонский
+        - definition [ref=f11e186]: 4:14 /км
+        - term [ref=f11e187]:
+          - text: Пороговый
+          - generic [ref=f11e188]: темповые отрезки
+        - definition [ref=f11e189]: 4:00 /км
+        - term [ref=f11e190]:
+          - text: Интервальный
+          - generic [ref=f11e191]: отрезки по 3–5 минут
+        - definition [ref=f11e192]: 3:40 /км
+  - region "Сохранённые расчёты" [ref=f11e193]:
+    - heading "Сохранённые расчёты" [level=2] [ref=f11e194]
+    - list [ref=f11e195]:
+      - listitem [ref=f11e196]:
+        - button "Полумарафон, 1:25:39 темп 4:04 /км, 8 декабря" [ref=f11e197] [cursor=pointer]:
+          - generic [ref=f11e198]: Полумарафон, 1:25:39
+          - generic [ref=f11e199]: темп 4:04 /км, 8 декабря
+        - 'button "Удалить: Полумарафон, 1:25:39" [ref=f11e200] [cursor=pointer]': Удалить
+  - generic [ref=f11e201]:
+    - button "Сохранить расчёт" [ref=f11e202] [cursor=pointer]
+    - button "Скопировать ссылку на расчёт" [ref=f11e203] [cursor=pointer]
+    - status [ref=f11e204]: В ссылке сохраняются дистанция и время.

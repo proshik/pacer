@@ -11,6 +11,7 @@ import (
 	"gorun/pkg/http/rest"
 	"gorun/pkg/metrics"
 	"gorun/pkg/telegram"
+	"gorun/pkg/telegramauth"
 	"gorun/pkg/wasmcalc"
 	"log/slog"
 	"net/http"
@@ -108,7 +109,14 @@ func main() {
 	}
 	slog.Info("saved runs history", "enabled", store != nil)
 
-	handler, err := rest.NewHandler(debug, tgToken, host, t, c, store, m, assets)
+	oidcClient, sessionKey, loginErr := newTelegramLogin(host, tgToken)
+	if loginErr != nil {
+		slog.Error("startup failed", "err", loginErr)
+		os.Exit(1)
+	}
+	slog.Info("telegram login", "enabled", oidcClient != nil)
+
+	handler, err := rest.NewHandler(debug, tgToken, host, t, c, store, m, assets, oidcClient, sessionKey)
 	if err != nil {
 		slog.Error("http handler init failed", "err", err)
 		os.Exit(1)
@@ -246,6 +254,40 @@ func openHistory(path string) (*history.Store, error) {
 	}
 
 	return store, nil
+}
+
+// newTelegramLogin builds the Telegram OAuth client for the browser login when
+// the owner configured the Login Widget credentials (TELEGRAM_CLIENT_ID /
+// TELEGRAM_CLIENT_SECRET, issued by BotFather). Without them pacer works exactly
+// as before: the Mini App identity stays, the /auth routes answer 503 and the
+// page hides the login button when /api/v1/me stays 401.
+func newTelegramLogin(host, tgToken string) (*telegramauth.OIDCClient, []byte, error) {
+	baseURL := strings.TrimSpace(os.Getenv("TELEGRAM_OAUTH_BASE_URL"))
+	if baseURL == "" {
+		baseURL = "https://oauth.telegram.org"
+	}
+	issuer := strings.TrimSpace(os.Getenv("TELEGRAM_EXPECTED_ISSUER"))
+	if issuer == "" {
+		issuer = baseURL
+	}
+	clientID := strings.TrimSpace(os.Getenv("TELEGRAM_CLIENT_ID"))
+	clientSecret := strings.TrimSpace(os.Getenv("TELEGRAM_CLIENT_SECRET"))
+
+	var client *telegramauth.OIDCClient
+	if clientID != "" || clientSecret != "" {
+		if clientID == "" || clientSecret == "" {
+			return nil, nil, fmt.Errorf("TELEGRAM_CLIENT_ID and TELEGRAM_CLIENT_SECRET must be set together")
+		}
+		if host == "" {
+			return nil, nil, fmt.Errorf("HOST must be set for the Telegram login redirect URI")
+		}
+		redirectURI := strings.TrimRight(host, "/") + "/auth/telegram/callback"
+		client = telegramauth.NewOIDCClient(baseURL, clientID, clientSecret, redirectURI, issuer)
+		slog.Info("telegram login configured", "issuer", issuer, "redirect_uri", redirectURI)
+	}
+
+	sessionKey := telegramauth.DeriveSessionKey(strings.TrimSpace(os.Getenv("SESSION_SECRET")), tgToken)
+	return client, sessionKey, nil
 }
 
 func requiredEnv(key string) (string, error) {

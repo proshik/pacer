@@ -35,6 +35,7 @@ function cleanup() {
 const hardStop = setTimeout(() => { console.error("HARD TIMEOUT"); cleanup(); process.exit(3); }, 150000);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const PAGE_WAIT = parseInt(process.env.PAGE_WAIT_MS) || 20000;
 
 async function waitFor(fn, timeoutMs, what) {
     const deadline = Date.now() + timeoutMs;
@@ -142,7 +143,7 @@ async function open({ acceptLanguage, path = "/", hash = "", storage = null, wid
 
     consoleProblems = [];
     await send("Page.navigate", { url: BASE + path + hash });
-    await waitFor(() => evaluate(`document.readyState === "complete" && document.body.dataset.state === "ready"`), 20000, "wasm ready");
+    await waitFor(() => evaluate(`document.readyState === "complete" && document.body.dataset.state === "ready"`), PAGE_WAIT, "wasm ready");
     await sleep(300);
 }
 
@@ -278,7 +279,7 @@ try {
         r = await evaluate(REPORT);
         check(s, "calculator still recalculates", r.plan.startsWith("Half marathon in 2:25:39"), r.plan);
         await send("Page.reload");
-        await waitFor(() => evaluate(`document.readyState === "complete" && document.body.dataset.state === "ready"`), 20000, "reload");
+        await waitFor(() => evaluate(`document.readyState === "complete" && document.body.dataset.state === "ready"`), PAGE_WAIT, "reload");
         r = await evaluate(REPORT);
         check(s, "choice survives a reload", r.lang === "en" && r.pressed === "en", [r.lang, r.pressed]);
         checkConsole(s);

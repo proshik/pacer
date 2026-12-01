@@ -110,6 +110,18 @@
 - `CALC_ENGINE` (`native` по умолчанию, либо `wasm`) — чем считать темп и время
 - `DB_PATH` — файл SQLite для расчётов, сохранённых в Mini App. Без него история отключена:
   `/api/v1/runs` отвечает `503`, остальное работает. В Docker по умолчанию `/data/pacer.db`
+Вход через Telegram в браузере (обычная страница вне Telegram; в Mini App личность уже есть):
+- `TELEGRAM_OAUTH_BASE_URL` — базовый адрес OAuth-сервера Telegram, по умолчанию `https://oauth.telegram.org`.
+  Меняется только для теста с совместимым OIDC-сервером (локальный mock и т.п.)
+- `TELEGRAM_EXPECTED_ISSUER` — точное `iss` из `id_token`, по умолчанию `https://oauth.telegram.org`
+- `TELEGRAM_CLIENT_ID`, `TELEGRAM_CLIENT_SECRET` — креды Login Widget из @BotFather (Bot Settings →
+  Login Widget → Client ID/Client Secret). Без них вход выключен: `/auth/telegram` отвечает `302` на
+  `/?login=notconfigured`, кнопка на странице показывает «Вход не настроен» после попытки
+- `SESSION_SECRET` — ключ подписи куки сессии `pacer_session`. Пустой — ключ выводится из
+  `TELEGRAM_TOKEN` (Krill хранит env открытым текстом, токен и так равен полной компрометации бота)
+
+Куки `pacer_session`: HttpOnly, SameSite=Lax, `Secure` при `DEBUG=false` (Krill — https), TTL 24 ч.
+Сессия stateless: сервер не хранит ничего, выход из аккаунта — удаление куки в браузере.
 - `METRICS_ADDR` — адрес отдельного листенера метрик Prometheus, например `:9100`. Метрики
   отдаются на `GET /metrics` этого адреса, а не на публичном `PORT`. Пусто — метрики выключены и
   порт не открывается
@@ -271,6 +283,10 @@ python3 -m http.server 8080 -d assets
 1. Разверните сервис на HTTPS-адресе и укажите его в `HOST`, `DEBUG=false`.
 2. В @BotFather включите для бота Mini App и укажите тот же HTTPS-адрес.
 3. Для сохранённых расчётов задайте `DB_PATH` (в Docker-образе уже задан).
+4. Чтобы расчёты из обычного браузера (а не только Mini App) сохранялись на сервере, включите вход
+   через Telegram (переменные выше) и смонтируйте том `/data` (`DB_PATH` уже указывает туда).
+   В Krill вкладка Volumes: `data:/data` — без тома история переживает пересоздание контейнера только
+   на ams; на msk том ещё не включён, это деплой-шаг, не код.
 
 Запуск внутри Telegram страница узнаёт по параметрам в адресе. Только тогда она подключает
 официальный `telegram-web-app.js`, берёт цвета темы Telegram, входит по данным запуска и

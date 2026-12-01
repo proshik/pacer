@@ -99,8 +99,8 @@ func TestMeRejectsRequestsWithoutValidInitData(t *testing.T) {
 		authorization string
 		message       string
 	}{
-		{name: "no header", authorization: "", message: "missing init data"},
-		{name: "wrong scheme", authorization: "Bearer " + fresh, message: "missing init data"},
+		{name: "no header", authorization: "", message: "not signed in"},
+		{name: "wrong scheme", authorization: "Bearer " + fresh, message: "not signed in"},
 		{name: "signed by another bot", authorization: "tma " + otherBot, message: "invalid init data"},
 		// Stale data is genuine, just old: reopening the app issues fresh data.
 		{name: "stale", authorization: "tma " + stale, message: "init data expired, reopen the app"},

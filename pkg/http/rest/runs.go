@@ -48,17 +48,17 @@ func historyAvailable(w http.ResponseWriter, store *history.Store) bool {
 }
 
 // listRunsHandler GET /api/v1/runs: the signed-in user's saved runs, newest first.
-func listRunsHandler(botToken string, store *history.Store, m *metrics.Metrics) http.HandlerFunc {
+func listRunsHandler(botToken string, store *history.Store, m *metrics.Metrics, sessionKey []byte) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if !historyAvailable(w, store) {
 			return
 		}
-		session, ok := authenticate(w, r, botToken)
+		user, ok := currentUser(w, r, botToken, sessionKey)
 		if !ok {
 			return
 		}
 
-		runs, err := store.List(r.Context(), session.User.ID, runsListLimit)
+		runs, err := store.List(r.Context(), user.ID, runsListLimit)
 		m.HistoryOp(metrics.HistoryList, err)
 		if err != nil {
 			slog.Error("list saved runs failed", "err", err)
@@ -79,12 +79,12 @@ func listRunsHandler(botToken string, store *history.Store, m *metrics.Metrics) 
 }
 
 // saveRunHandler POST /api/v1/runs {"distance": meters, "time_seconds": seconds}
-func saveRunHandler(botToken string, store *history.Store, m *metrics.Metrics) http.HandlerFunc {
+func saveRunHandler(botToken string, store *history.Store, m *metrics.Metrics, sessionKey []byte) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if !historyAvailable(w, store) {
 			return
 		}
-		session, ok := authenticate(w, r, botToken)
+		user, ok := currentUser(w, r, botToken, sessionKey)
 		if !ok {
 			return
 		}
@@ -108,7 +108,7 @@ func saveRunHandler(botToken string, store *history.Store, m *metrics.Metrics) h
 		}
 
 		finish := time.Duration(request.TimeSeconds) * time.Second
-		run, err := store.Save(r.Context(), session.User.ID, request.Distance, finish, time.Now())
+		run, err := store.Save(r.Context(), user.ID, request.Distance, finish, time.Now())
 		m.HistoryOp(metrics.HistorySave, err)
 		if err != nil {
 			slog.Error("save run failed", "err", err)
@@ -128,12 +128,12 @@ func saveRunHandler(botToken string, store *history.Store, m *metrics.Metrics) h
 }
 
 // deleteRunHandler DELETE /api/v1/runs/{id}
-func deleteRunHandler(botToken string, store *history.Store, m *metrics.Metrics) http.HandlerFunc {
+func deleteRunHandler(botToken string, store *history.Store, m *metrics.Metrics, sessionKey []byte) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if !historyAvailable(w, store) {
 			return
 		}
-		session, ok := authenticate(w, r, botToken)
+		user, ok := currentUser(w, r, botToken, sessionKey)
 		if !ok {
 			return
 		}
@@ -144,7 +144,7 @@ func deleteRunHandler(botToken string, store *history.Store, m *metrics.Metrics)
 			return
 		}
 
-		err = store.Delete(r.Context(), session.User.ID, id)
+		err = store.Delete(r.Context(), user.ID, id)
 		if errors.Is(err, history.ErrNotFound) {
 			m.HistoryOp(metrics.HistoryDelete, nil)
 		} else {

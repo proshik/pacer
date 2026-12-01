@@ -26,6 +26,7 @@ function cleanup() {
 }
 const hardStop = setTimeout(() => { console.error("HARD TIMEOUT"); cleanup(); process.exit(3); }, 120000);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const PAGE_WAIT = parseInt(process.env.PAGE_WAIT_MS) || 20000;
 async function waitFor(fn, timeoutMs, what) {
     const deadline = Date.now() + timeoutMs;
     let last;
@@ -118,7 +119,7 @@ const near = (a, b, eps = 0.002) => Math.abs(a - b) <= eps;
 
 try {
     await send("Page.navigate", { url: `${BASE}/` });
-    await waitFor(() => evaluate(`document.body.dataset.state === "ready"`), 20000, "ready");
+    await waitFor(() => evaluate(`document.body.dataset.state === "ready"`), PAGE_WAIT, "ready");
     await sleep(300);
 
     // The scale.

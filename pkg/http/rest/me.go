@@ -1,11 +1,7 @@
 package rest
 
 import (
-	"errors"
-	"log/slog"
 	"net/http"
-	"net/url"
-	"strings"
 	"time"
 
 	"gorun/pkg/miniapp"
@@ -20,44 +16,16 @@ type meResponse struct {
 	User miniapp.User `json:"user"`
 }
 
-// handleMe GET /api/v1/me with "Authorization: tma <init data>" answers who
-// opened the Mini App.
-func handleMe(botToken string) http.HandlerFunc {
+// handleMe GET /api/v1/me answers who the caller is: the Mini App user when
+// opened inside Telegram, or the Telegram-login session in a plain browser.
+func handleMe(botToken string, sessionKey []byte) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		data, ok := authenticate(w, r, botToken)
+		user, ok := currentUser(w, r, botToken, sessionKey)
 		if !ok {
 			return
 		}
 
 		w.Header().Set("Cache-Control", "private, no-store")
-		writeJSON(w, meResponse{User: data.User})
+		writeJSON(w, meResponse{User: user})
 	}
-}
-
-// authenticate validates the Mini App init data sent in the Authorization
-// header, answering 401 itself when the data is missing, forged or stale.
-func authenticate(w http.ResponseWriter, r *http.Request, botToken string) (miniapp.InitData, bool) {
-	raw, found := strings.CutPrefix(r.Header.Get("Authorization"), "tma ")
-	if !found || raw == "" {
-		writeJSONError(w, http.StatusUnauthorized, "missing init data", nil)
-		return miniapp.InitData{}, false
-	}
-
-	data, err := miniapp.ValidateInitData(raw, botToken, initDataMaxAge, time.Now())
-	switch {
-	case err == nil:
-		// What a live launch settles and a test cannot: which language the
-		// client reports and whether it sends the signature field.
-		values, _ := url.ParseQuery(raw)
-		slog.Debug("mini app sign-in", "language_code", data.User.LanguageCode, "signature", values.Has("signature"))
-		return data, true
-	case errors.Is(err, miniapp.ErrExpired):
-		// Genuine but old: reopening the app makes Telegram sign fresh data.
-		writeJSONError(w, http.StatusUnauthorized, "init data expired, reopen the app", nil)
-	default:
-		slog.Debug("mini app init data rejected", "err", err)
-		writeJSONError(w, http.StatusUnauthorized, "invalid init data", nil)
-	}
-
-	return miniapp.InitData{}, false
 }

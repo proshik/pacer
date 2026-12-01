@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/url"
+	"os"
 	"strings"
 	"sync"
 	"time"
@@ -98,12 +99,23 @@ func NewService(ctx context.Context, debugMode bool, host string, token string, 
 	s := newServiceWithMetrics(m)
 	s.siteURL = webAppSite(host)
 
+	// Local development without network to Bot API: skip getMe and every other
+	// Bot API call start-up touches (publish menu/descriptions, deleteWebhook
+	// in debug mode). Nothing bot-related works without a token anyway; the
+	// flag is for offline dev of the page and HTTP API. Production does not
+	// set it.
+	skipBotNetwork := strings.TrimSpace(os.Getenv("TELEGRAM_SKIP_GETME")) == "true"
+
 	options := append([]bot.Option{
 		bot.WithDefaultHandler(func(_ context.Context, _ *bot.Bot, update *models.Update) {
 			s.handleUpdate(update)
 		}),
 		bot.WithAllowedUpdates(bot.AllowedUpdates{"message", "callback_query", "inline_query"}),
 	}, testClientOptions...)
+	if skipBotNetwork {
+		options = append(options, bot.WithSkipGetMe())
+		slog.Warn("telegram Bot API calls skipped (TELEGRAM_SKIP_GETME=true)")
+	}
 
 	client, err := bot.New(token, options...)
 	if err != nil {
@@ -114,20 +126,27 @@ func NewService(ctx context.Context, debugMode bool, host string, token string, 
 	s.startDispatcher()
 	s.startSender()
 
-	// The menu and the descriptions are niceties: failing to publish them must
-	// not keep the bot down.
-	if err := publishCommands(ctx, client); err != nil {
-		m.Error(metrics.ComponentTelegram)
-		slog.Warn("publish command menu failed", "err", err)
-	}
-	if err := publishDescriptions(ctx, client); err != nil {
-		m.Error(metrics.ComponentTelegram)
-		slog.Warn("publish bot description failed", "err", err)
+	if !skipBotNetwork {
+		// The menu and the descriptions are niceties: failing to publish them
+		// must not keep the bot down.
+		if err := publishCommands(ctx, client); err != nil {
+			m.Error(metrics.ComponentTelegram)
+			slog.Warn("publish command menu failed", "err", err)
+		}
+		if err := publishDescriptions(ctx, client); err != nil {
+			m.Error(metrics.ComponentTelegram)
+			slog.Warn("publish bot description failed", "err", err)
+		}
 	}
 
 	m.TelegramMode(debugMode)
 
 	if debugMode {
+		if skipBotNetwork {
+			slog.Warn("polling skipped in local dev mode")
+			return s, nil
+		}
+
 		if _, err := client.DeleteWebhook(ctx, &bot.DeleteWebhookParams{DropPendingUpdates: true}); err != nil {
 			return nil, fmt.Errorf("delete webhook in debug mode: %w", err)
 		}
@@ -144,6 +163,11 @@ func NewService(ctx context.Context, debugMode bool, host string, token string, 
 
 		slog.Info("telegram polling started")
 
+		return s, nil
+	}
+
+	if skipBotNetwork {
+		slog.Warn("webhook skipped in local dev mode")
 		return s, nil
 	}
 

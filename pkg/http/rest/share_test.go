@@ -59,7 +59,7 @@ func TestShareAuthenticatesAndValidatesBeforePreparing(t *testing.T) {
 			r := httptest.NewRequest("POST", "/api/v1/share", strings.NewReader(tc.body))
 			r.Header.Set("Authorization", tc.auth)
 			w := httptest.NewRecorder()
-			prepareShareHandler("token", stub).ServeHTTP(w, r)
+			prepareShareHandler("token", stub, nil).ServeHTTP(w, r)
 			if w.Code != tc.status {
 				t.Fatalf("%d %s", w.Code, w.Body.String())
 			}
@@ -82,7 +82,7 @@ func TestShareReturnsGatewayErrorWithoutLeakingTelegramError(t *testing.T) {
 	r := httptest.NewRequest("POST", "/api/v1/share", strings.NewReader(`{"distance":10000,"time_seconds":3000,"language":"en"}`))
 	r.Header.Set("Authorization", "tma "+signInitData("token", time.Now(), `{"id":42}`))
 	w := httptest.NewRecorder()
-	prepareShareHandler("token", stub).ServeHTTP(w, r)
+	prepareShareHandler("token", stub, nil).ServeHTTP(w, r)
 	if w.Code != http.StatusBadGateway || strings.Contains(w.Body.String(), "secret") {
 		t.Fatalf("%d %s", w.Code, w.Body.String())
 	}

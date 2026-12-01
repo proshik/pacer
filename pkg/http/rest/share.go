@@ -18,14 +18,14 @@ type inlinePreparer interface {
 	PrepareInlineMessage(context.Context, int64, plan.Plan, string) (*models.PreparedInlineMessage, error)
 }
 
-func prepareShareHandler(token string, service inlinePreparer) http.HandlerFunc {
+func prepareShareHandler(token string, service inlinePreparer, sessionKey []byte) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "private, no-store")
-		session, ok := authenticate(w, r, token)
+		user, ok := currentUser(w, r, token, sessionKey)
 		if !ok {
 			return
 		}
-		if session.User.ID <= 0 {
+		if user.ID <= 0 {
 			writeJSONError(w, http.StatusUnauthorized, "missing telegram user", nil)
 			return
 		}
@@ -50,7 +50,7 @@ func prepareShareHandler(token string, service inlinePreparer) http.HandlerFunc 
 		}
 		ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
 		defer cancel()
-		prepared, err := service.PrepareInlineMessage(ctx, session.User.ID, plan.Plan{Distance: request.Distance, Time: time.Duration(request.TimeSeconds) * time.Second}, request.Language)
+		prepared, err := service.PrepareInlineMessage(ctx, user.ID, plan.Plan{Distance: request.Distance, Time: time.Duration(request.TimeSeconds) * time.Second}, request.Language)
 		if errors.Is(err, telegram.ErrSharingUnavailable) {
 			writeJSONError(w, http.StatusServiceUnavailable, "telegram sharing is not configured", nil)
 			return

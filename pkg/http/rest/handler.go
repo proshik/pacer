@@ -9,6 +9,7 @@ import (
 	"gorun/pkg/history"
 	"gorun/pkg/metrics"
 	"gorun/pkg/telegram"
+	"gorun/pkg/telegramauth"
 	"io"
 	"io/fs"
 	"log/slog"
@@ -35,6 +36,11 @@ type errorResponse struct {
 
 // NewHandler builds the public HTTP handler. With m set every request is
 // counted by its route pattern; a nil m leaves the mux uninstrumented.
+//
+// Login with Telegram is enabled when oidcClient is not nil (TELEGRAM_CLIENT_ID
+// and TELEGRAM_CLIENT_SECRET are set); sessionKey then signs the browser
+// session cookie. A nil client keeps the Mini App path exactly as it was and
+// answers 503 on the login entry points.
 func NewHandler(
 	debugMode bool,
 	tgToken string,
@@ -44,6 +50,8 @@ func NewHandler(
 	store *history.Store,
 	m *metrics.Metrics,
 	a fs.FS,
+	oidcClient *telegramauth.OIDCClient,
+	sessionKey []byte,
 ) (http.Handler, error) {
 	serveMux := http.NewServeMux()
 	serveMux.HandleFunc("/healthz", healthCheck)
@@ -56,11 +64,13 @@ func NewHandler(
 	serveMux.HandleFunc("/api/v1/predict", handlePredict)
 	serveMux.HandleFunc("/api/v1/vdot", handleVDOT)
 	serveMux.HandleFunc("GET /api/v1/card.png", cardImage(m))
-	serveMux.HandleFunc("/api/v1/me", handleMe(tgToken))
-	serveMux.HandleFunc("POST /api/v1/share", prepareShareHandler(tgToken, t))
-	serveMux.HandleFunc("GET /api/v1/runs", listRunsHandler(tgToken, store, m))
-	serveMux.HandleFunc("POST /api/v1/runs", saveRunHandler(tgToken, store, m))
-	serveMux.HandleFunc("DELETE /api/v1/runs/{id}", deleteRunHandler(tgToken, store, m))
+	serveMux.HandleFunc("/api/v1/me", handleMe(tgToken, sessionKey))
+	serveMux.HandleFunc("POST /api/v1/share", prepareShareHandler(tgToken, t, sessionKey))
+	serveMux.HandleFunc("GET /api/v1/runs", listRunsHandler(tgToken, store, m, sessionKey))
+	serveMux.HandleFunc("POST /api/v1/runs", saveRunHandler(tgToken, store, m, sessionKey))
+	serveMux.HandleFunc("DELETE /api/v1/runs/{id}", deleteRunHandler(tgToken, store, m, sessionKey))
+
+	registerAuthRoutes(serveMux, oidcClient, sessionKey, !debugMode)
 
 	if !debugMode {
 		// handle telegram web hook messages

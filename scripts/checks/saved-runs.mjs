@@ -31,6 +31,7 @@ function cleanup() {
 }
 const hardStop = setTimeout(() => { console.error("HARD TIMEOUT"); cleanup(); process.exit(3); }, 150000);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const PAGE_WAIT = parseInt(process.env.PAGE_WAIT_MS) || 20000;
 async function waitFor(fn, timeoutMs, what) {
     const deadline = Date.now() + timeoutMs;
     let last;
@@ -97,7 +98,7 @@ listeners.push(async (msg) => {
         body: Buffer.from(body).toString("base64")
     }).catch(() => {});
     if (request.url.includes("telegram.org")) return reply(200, "", "application/javascript");
-    if (request.url.endsWith("/api/v1/me")) return reply(200, JSON.stringify({ user: { id: 7, first_name: "Ann" } }));
+    if (request.url.endsWith("/api/v1/me")) return reply(request.headers["Authorization"]?.startsWith("tma ") ? 200 : 401, JSON.stringify({ user: { id: 7, first_name: "Ann" } }));
     if (request.url.includes("/api/v1/runs")) {
         if (request.method === "POST") serverPosts++;
         if (serverMode === "unconfigured") return reply(503, JSON.stringify({ error: "history is not configured" }));
@@ -129,7 +130,7 @@ async function open({ hash = "", runs = null }) {
     await waitReady();
 }
 async function waitReady() {
-    await waitFor(() => evaluate(`document.readyState === "complete" && document.body.dataset.state === "ready"`), 20000, "ready");
+    await waitFor(() => evaluate(`document.readyState === "complete" && document.body.dataset.state === "ready"`), parseInt(process.env.PAGE_WAIT_MS) || 20000, "ready");
     await sleep(400);
 }
 

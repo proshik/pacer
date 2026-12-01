@@ -34,7 +34,7 @@ func newInstrumentedHandler(t *testing.T, debugMode bool, store *history.Store) 
 	m := newMetrics(t)
 	assets := fstest.MapFS{"assets/index.html": &fstest.MapFile{Data: []byte("<!doctype html>")}}
 
-	handler, err := NewHandler(debugMode, botToken, "pacer.example.com", nil, calculator.NewService(), store, m, assets)
+	handler, err := NewHandler(debugMode, botToken, "pacer.example.com", nil, calculator.NewService(), store, m, assets, nil, nil)
 	if err != nil {
 		t.Fatalf("create handler: %v", err)
 	}

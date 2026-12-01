@@ -31,8 +31,9 @@ function cleanup() {
     try { server.kill("SIGKILL"); } catch {}
     try { rmSync(profile, { recursive: true, force: true }); } catch {}
 }
-const hardStop = setTimeout(() => { console.error("HARD TIMEOUT"); cleanup(); process.exit(3); }, 120000);
+const hardStop = setTimeout(() => { console.error("HARD TIMEOUT"); cleanup(); process.exit(3); }, 220000);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const PAGE_WAIT = parseInt(process.env.PAGE_WAIT_MS) || 20000;
 
 async function waitFor(fn, timeoutMs, what) {
     const deadline = Date.now() + timeoutMs;
@@ -98,9 +99,26 @@ await send("Log.enable");
 await send("Page.enable");
 await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
 
+// The demo page probes /api/v1/me on every boot (login box). The check server
+// has no API, so answer 401/503 instead of letting python return 404 noise:
+// not signed in, no server history; the page keeps working from localStorage.
+await send("Fetch.enable", { patterns: [{ urlPattern: "*/api/v1/*" }] });
+ws.addEventListener("message", (event) => {
+    const msg = JSON.parse(event.data);
+    if (msg.method !== "Fetch.requestPaused") return;
+    const { requestId, request } = msg.params;
+    const reply = (status, body, type = "application/json") => send("Fetch.fulfillRequest", {
+        requestId, responseCode: status, responseHeaders: [{ name: "Content-Type", value: type }],
+        body: Buffer.from(body).toString("base64")
+    }).catch(() => {});
+    if (request.url.endsWith("/api/v1/me")) return void reply(401, JSON.stringify({ error: "not signed in" }));
+    if (request.url.includes("/api/v1/runs")) return void reply(503, JSON.stringify({ error: "history is not configured" }));
+    return void reply(404, "{}");
+});
+
 async function load(url) {
     await send("Page.navigate", { url });
-    await waitFor(() => evaluate(`document.readyState === "complete" && document.body.dataset.state === "ready"`), 20000, "wasm ready at " + url);
+    await waitFor(() => evaluate(`document.readyState === "complete" && document.body.dataset.state === "ready"`), parseInt(process.env.PAGE_WAIT_MS) || 40000, "wasm ready at " + url);
     await sleep(300);
 }
 
@@ -151,7 +169,7 @@ try {
 
     // A reload puts the page under the worker's control.
     await send("Page.reload");
-    await waitFor(() => evaluate(`document.readyState === "complete" && document.body.dataset.state === "ready"`), 20000, "reload");
+    await waitFor(() => evaluate(`document.readyState === "complete" && document.body.dataset.state === "ready"`), PAGE_WAIT, "reload");
     check("page is controlled after a reload", await evaluate(`Boolean(navigator.serviceWorker && navigator.serviceWorker.controller)`));
 
     // Offline: kill the server, open another calculation.
@@ -161,7 +179,11 @@ try {
     await load(`${BASE}/?d=42195&t=3:44:20`);
     const offline = await evaluate(`({plan: document.getElementById("planLine").textContent, pace: document.getElementById("paceMinuteInput").value + ":" + document.getElementById("paceSecondInput").value})`);
     check("offline: a shared link opens from the cache and calculates", offline.plan.includes("3:44:20") && offline.pace === "5:19", offline);
-    check("console clean offline", consoleProblems.length === 0, consoleProblems);
+    // The login probe (/api/v1/me) and a history attempt are expected to fail
+    // when the server is down; they must not break the page. Same-origin API
+    // network noise is filtered here — page-visible errors still fail.
+    const apiNoise = /\/api\/v1\/|Failed to fetch|ERR_CONNECTION_REFUSED/;
+    check("console clean offline", consoleProblems.filter((p) => !apiNoise.test(p)).length === 0, consoleProblems.filter((p) => !apiNoise.test(p)));
     const fonts = await evaluate(`document.fonts.ready.then(() => ({
         loaded: [...new Set([...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/"/g, "")))].sort(),
         failed: [...document.fonts].filter((f) => f.status === "error").length

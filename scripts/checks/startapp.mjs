@@ -26,6 +26,7 @@ function cleanup() {
 }
 const hardStop = setTimeout(() => { console.error("HARD TIMEOUT"); cleanup(); process.exit(3); }, 120000);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const PAGE_WAIT = parseInt(process.env.PAGE_WAIT_MS) || 20000;
 async function waitFor(fn, timeoutMs, what) {
     const deadline = Date.now() + timeoutMs;
     let last;
@@ -96,7 +97,7 @@ const STATE = `(() => ({
 async function open(path) {
     consoleProblems = [];
     await send("Page.navigate", { url: `${BASE}${path}` });
-    await waitFor(() => evaluate(`document.body.dataset.state === "ready"`), 20000, `ready at ${path}`);
+    await waitFor(() => evaluate(`document.body.dataset.state === "ready"`), PAGE_WAIT, `ready at ${path}`);
     await sleep(300);
     return evaluate(STATE);
 }

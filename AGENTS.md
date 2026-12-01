@@ -16,6 +16,7 @@
 - `pkg/telegram/` — бот: очереди, обработчики, ответы с кнопками (см. «Планы в боте»).
 - `pkg/plan/` — разбор плана в свободной форме и отсечки для раскладки.
 - `pkg/miniapp/` — проверка `initData` Telegram Mini App.
+- `pkg/telegramauth/` — вход через Telegram для обычного браузера: OIDC-клиент `oauth.telegram.org` (контракт как у pochitushki/makeMe) и stateless-кука сессии `pacer_session`; в БД ничего не пишется.
 - `pkg/history/` — сохранённые расчёты в SQLite (`modernc.org/sqlite`, без cgo).
 - `pkg/metrics/` — метрики Prometheus и листенер `/metrics` для коллектора Krill (см. «Метрики»).
 - `pkg/card/` — план картинкой PNG на шрифтах Go; своих файлов шрифтов в репозитории нет.
@@ -253,7 +254,9 @@ Telegram режет в круг, разметка лежит в централь
 берутся из `themeParams`: сначала из хэша, чтобы не мигать, потом из SDK и по событию
 `themeChanged`. Жёлтая разметка остаётся своей. Вход (`/api/v1/me`) и начальная тема берутся из
 хэша сразу и SDK не ждут: telegram.org может грузиться медленно или быть замедлен, а данные для
-входа уже есть в `tgWebAppData`. Ссылка `t.me/<бот>?startapp=d42195_t12600` открывает страницу на плане: `startAppPlan()`
+входа уже есть в `tgWebAppData`.
+Обычный браузер (без `tgWebAppData`) получает кнопку «Войти через Telegram» в подвале: `startLogin()` → `GET /auth/telegram` (сервер кладёт state и PKCE-verifier в HttpOnly SameSite=Lax куки `pacer_oidc_state`/`pacer_oidc_verifier` на 10 минут и редиректит на `TELEGRAM_OAUTH_BASE_URL/auth`), Telegram возвращает браузер на `/auth/telegram/callback?code&state`, сервер обменивает код `POST /token` (client_secret в теле, без следования редиректам — как в makeMe), строго проверяет `id_token` (`iss` точно `TELEGRAM_EXPECTED_ISSUER`, `aud` строкой или массивом, `exp`, `iat` со скосом 60 с, `id` — Telegram ID; подпись не проверяется — транспорт TLS), выпускает `pacer_session` (HMAC-SHA256 над payload `{id,name,username,exp}`, HttpOnly SameSite=Lax, `Secure` при `DEBUG=false`, 24 ч) и редиректит на `/`. Подтверждение идентичности — `GET /api/v1/me` + `POST /api/v1/auth/logout` (чистит куки). Тот же Telegram ID, что в Mini App, — история общая. Состояние сессии в БД не хранится; выход — удаление куки (повторное предъявление старого значения остаётся валидным — осознанное ограничение stateless-куки, как JWT у pochitushki/makeMe). `?login=error|denied|state|notconfigured` в URL → строка в `shareNote`, `history.replaceState` убирает запрос. В Mini App кнопка не показывается.
+Ссылка `t.me/<бот>?startapp=d42195_t12600` открывает страницу на плане: `startAppPlan()`
 читает `tgWebAppStartParam` из адреса, а если там его нет — из хэша. Двоеточие в `startapp`
 запрещено, поэтому время — в секундах. Явные `d` и `t` в адресе важнее. Хэш — это параметры
 запуска Telegram, поэтому
@@ -314,8 +317,7 @@ locked». Все маршруты `/api/v1/runs` требуют `Authorization: 
 с общим интерфейсом (`list`, `save`, `remove`): `serverRuns` — `/api/v1/runs` с заголовком `tma`,
 если страница открыта в Mini App и сервер ведёт историю; иначе `localRuns` — `localStorage`
 (`pacer.runs`, не больше 50, как на сервере), в том числе в Mini App при 503. Если хранилище
-недоступно (приватный режим, запрет сайтам хранить данные), раздела нет. Хранилища не
-смешиваются: при серверной истории браузер ничего не хранит. Сохраняется последний показанный
+недоступно (приватный режим, запрет сайтам хранить данные), раздела нет. Хранилища не смешиваются (вошедший через `pacer_session` в браузере — тоже серверная история: `serverRuns` шлёт `credentials: include`, заголовок `tma` — только при `tgWebAppData`): при серверной истории браузер ничего не хранит. Сохраняется последний показанный
 план (`shownPlan`), а не сырые поля — при ошибке в поле иначе ушло бы молча пересчитанное время.
 
 ### Контракт JS ↔ WASM (асимметричный — не «выравнивать»)
@@ -348,7 +350,7 @@ locked». Все маршруты `/api/v1/runs` требуют `Authorization: 
 **отсутствующие** ключи (самописный парсер `loadDotEnvIfExists`, понимает префикс `export ` и
 кавычки). Окружение всегда важнее `.env`. `PORT`, `TELEGRAM_TOKEN`, `HOST` обязательны — без
 любого из них процесс завершается; `DEBUG` и `LOG_LEVEL` опциональны (`LOG_LEVEL`
-перекрывает уровень, вытекающий из `DEBUG`). `CALC_ENGINE` выбирает движок расчёта, `DB_PATH` включает историю, `METRICS_ADDR` — листенер метрик,
+перекрывает уровень, вытекающий из `DEBUG`). `CALC_ENGINE` выбирает движок расчёта, `DB_PATH` включает историю, `METRICS_ADDR` — листенер метрик, `TELEGRAM_OAUTH_BASE_URL`/`TELEGRAM_EXPECTED_ISSUER` (по умолчанию `https://oauth.telegram.org`), `TELEGRAM_CLIENT_ID`/`TELEGRAM_CLIENT_SECRET` (креды Login Widget из BotFather) включают вход через Telegram в браузере; `SESSION_SECRET` — ключ куки `pacer_session`, пустой выводится из `TELEGRAM_TOKEN`. Без кредов вход выключен; Mini App не трогается.
 `KRILL_METRICS_TOKEN` — его Bearer-токен, `TELEGRAM_WEBHOOK_CHECK_INTERVAL` — частоту проверки вебхука.
 
 Пакеты `pkg/...` возвращают ошибки — никаких `panic`/`log.Fatal`; из процесса выходит только

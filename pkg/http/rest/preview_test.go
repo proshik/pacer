@@ -24,7 +24,7 @@ func newPreviewHandler(t *testing.T, page string) http.Handler {
 	t.Helper()
 
 	assets := fstest.MapFS{"assets/index.html": &fstest.MapFile{Data: []byte(page)}}
-	handler, err := NewHandler(true, "token", "pacer.example.com", nil, calculator.NewService(), nil, nil, assets)
+	handler, err := NewHandler(true, "token", "pacer.example.com", nil, calculator.NewService(), nil, nil, assets, nil, nil)
 	if err != nil {
 		t.Fatalf("create handler: %v", err)
 	}

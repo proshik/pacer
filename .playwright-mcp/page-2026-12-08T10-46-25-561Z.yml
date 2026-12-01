@@ -1,0 +1,8 @@
+- generic [ref=f7e3]:
+  - generic [ref=f7e6]:
+    - heading "This 127.0.0.1 page can’t be found" [level=1] [ref=f7e7]
+    - paragraph [ref=f7e9]:
+      - text: "No web page was found for the web address:"
+      - strong [ref=f7e10]: http://127.0.0.1:8098/http%3A%2F%2F127.0.0.1%3A8099%2Fauth%2Ftelegram%2Fcallback?code=consent-code&state=XBFvohIm0IyUa7-WU-iaLw
+    - generic [ref=f7e11]: HTTP ERROR 404
+  - button "Reload" [ref=f7e14] [cursor=pointer]
