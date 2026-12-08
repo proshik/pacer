@@ -208,7 +208,9 @@ try {
     {
         meStatus = 401;
         await send("Page.navigate", { url: BASE + "/index.html?login=error" });
-        await waitReady();
+        // The hint lands after the boot's /api/v1/me probe resolves, which can
+        // be a few hundred ms past wasm-ready — wait for the key, not a race.
+        await waitFor(() => evaluate(`document.getElementById("shareNote").dataset.i18n === "loginFailed"`), 8000, "hint shown");
         const note = await evaluate(`document.getElementById("shareNote").textContent`);
         check("login failure", "hint shown", note.includes("Войти через Telegram не получилось"), note);
         await waitFor(() => evaluate(`!location.search.includes("login=")`), 3000, "login query cleared");
