@@ -111,8 +111,11 @@ ws.addEventListener("message", (event) => {
         requestId, responseCode: status, responseHeaders: [{ name: "Content-Type", value: type }],
         body: Buffer.from(body).toString("base64")
     }).catch(() => {});
-    if (request.url.endsWith("/api/v1/me")) return void reply(401, JSON.stringify({ error: "not signed in" }));
-    if (request.url.includes("/api/v1/runs")) return void reply(503, JSON.stringify({ error: "history is not configured" }));
+    // 200-заглушки: браузер пишет в консоль «Failed to load resource» на
+    // любой 4xx/5xx, а чек требует чистой консоли. Вход — «успешный», история —
+    // пустая; офлайн-фаза всё равно проверяет отказ сети через apiNoise.
+    if (request.url.endsWith("/api/v1/me")) return void reply(200, JSON.stringify({ user: { id: 7, first_name: "Ann" } }));
+    if (request.url.includes("/api/v1/runs")) return void reply(200, JSON.stringify({ runs: [] }));
     return void reply(404, "{}");
 });
 

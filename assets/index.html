@@ -493,14 +493,17 @@
         }
 
         /*
-         * Вход — рядом с языком и темой: та же пилюля (36 px, цель касания 44
-         * через ::before), но с рамкой, чтобы не спорить с нажатым сегментом.
-         * После входа на месте кнопки — имя и «Выйти».
+         * Вход — служебная строка сразу под строкой шапки, выровнена вправо:
+         * у шапки своя строгая геометрия (логотип, тема, три сегмента языка —
+         * одна строка вплоть до 320 px, центры в ±2 px), четвёртый контрол её
+         * ломает. После входа на месте «Войти» — имя и «Выйти».
          */
         .auth {
-            display: inline-flex;
+            display: flex;
+            justify-content: flex-end;
             align-items: center;
             gap: var(--bar);
+            margin-block: 0 var(--space-2xs);
         }
 
         .auth-btn,
@@ -3446,14 +3449,14 @@
                 <button type="button" class="lang-option" data-lang="ru" lang="ru" title="Русский" aria-pressed="false">RU</button>
                 <button type="button" class="lang-option" data-lang="en" lang="en" title="English" aria-pressed="false">EN</button>
             </div>
-            <div id="authBox" class="auth" hidden>
-                <button type="button" id="loginButton" class="auth-btn" data-i18n="login" data-i18n-label="loginTitle">Войти</button>
-                <span id="authStatus" class="auth-user" hidden>
-                    <span id="authName"></span>
-                    <button type="button" id="logoutButton" class="auth-out" data-i18n="logout">Выйти</button>
-                </span>
-            </div>
         </div>
+    </div>
+    <div id="authBox" class="auth" hidden>
+        <button type="button" id="loginButton" class="auth-btn" data-i18n="login" data-i18n-label="loginTitle">Войти</button>
+        <span id="authStatus" class="auth-user" hidden>
+            <span id="authName"></span>
+            <button type="button" id="logoutButton" class="auth-out" data-i18n="logout">Выйти</button>
+        </span>
     </div>
     <h1 id="planLine" class="plan-line">Полумарафон за 1:25:39</h1>
     <p id="lede" data-i18n="lede">Задайте дистанцию и время или темп, и Pacer посчитает второе.</p>

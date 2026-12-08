@@ -112,3 +112,6 @@ go.work.sum
 *.db
 *.db-wal
 *.db-shm
+
+# артефакты playwright-mcp сессии
+.playwright-mcp/
