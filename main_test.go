@@ -211,7 +211,7 @@ func TestNewTelegramLoginDefaultsAndDisabled(t *testing.T) {
 	t.Setenv("TELEGRAM_EXPECTED_ISSUER", "https://oauth.local.test")
 	t.Setenv("TELEGRAM_CLIENT_ID", "client-1")
 	t.Setenv("TELEGRAM_CLIENT_SECRET", "secret")
-	client, key, err = newTelegramLogin("https://pacer.example.com", "token")
+	client, _, err = newTelegramLogin("https://pacer.example.com", "token")
 	if err != nil {
 		t.Fatalf("login with overrides: %v", err)
 	}
