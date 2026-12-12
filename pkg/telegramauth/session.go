@@ -21,7 +21,7 @@ const (
 	sessionCookieName   = "pacer_session"
 	stateCookieName     = "pacer_oidc_state"
 	verifierCookieName  = "pacer_oidc_verifier"
-	sessionTTL          = 24 * time.Hour
+	sessionTTL          = 30 * 24 * time.Hour
 	authCookieMaxAgeSec = 600
 )
 

@@ -120,7 +120,7 @@
 - `SESSION_SECRET` — ключ подписи куки сессии `pacer_session`. Пустой — ключ выводится из
   `TELEGRAM_TOKEN` (Krill хранит env открытым текстом, токен и так равен полной компрометации бота)
 
-Куки `pacer_session`: HttpOnly, SameSite=Lax, `Secure` при `DEBUG=false` (Krill — https), TTL 24 ч.
+Куки `pacer_session`: HttpOnly, SameSite=Lax, `Secure` при `DEBUG=false` (Krill — https), TTL 30 дней.
 Сессия stateless: сервер не хранит ничего, выход из аккаунта — удаление куки в браузере.
 - `METRICS_ADDR` — адрес отдельного листенера метрик Prometheus, например `:9100`. Метрики
   отдаются на `GET /metrics` этого адреса, а не на публичном `PORT`. Пусто — метрики выключены и
