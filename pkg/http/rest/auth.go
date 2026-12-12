@@ -122,7 +122,7 @@ func currentUser(w http.ResponseWriter, r *http.Request, botToken string, sessio
 
 	if sessionKey != nil {
 		if u, ok := telegramauth.SessionUserFromRequest(r, sessionKey); ok {
-			return miniapp.User{ID: u.ID, FirstName: u.FirstName, Username: u.Username}, true
+			return miniapp.User{ID: u.ID, FirstName: u.FirstName, Username: u.Username, PhotoURL: u.Picture}, true
 		}
 	}
 

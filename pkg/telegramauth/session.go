@@ -25,19 +25,21 @@ const (
 	authCookieMaxAgeSec = 600
 )
 
-// SessionUser is what the cookie resolves to. Username may be empty — Telegram
-// accounts without a username are normal.
+// SessionUser is what the cookie resolves to. Username and Picture may be
+// empty — Telegram accounts without them are normal.
 type SessionUser struct {
 	ID        int64
 	FirstName string
 	Username  string
+	Picture   string
 }
 
 // sessionPayload is what gets signed. exp is checked on every read.
 type sessionPayload struct {
 	ID       int64  `json:"id"`
 	Name     string `json:"name"`
-	Username string `json:"username"`
+	Username string `json:"username,omitempty"`
+	Picture  string `json:"pic,omitempty"`
 	Exp      int64  `json:"exp"`
 }
 
@@ -83,6 +85,7 @@ func IssueSession(w http.ResponseWriter, user TelegramUser, key []byte, secure b
 		ID:       user.ID,
 		Name:     user.FirstName,
 		Username: user.Username,
+		Picture:  user.PhotoURL,
 		Exp:      expires.Unix(),
 	})
 	value := signPayload(payload, key)
@@ -124,6 +127,7 @@ func SessionUserFromRequest(r *http.Request, key []byte) (SessionUser, bool) {
 	user.ID = p.ID
 	user.FirstName = p.Name
 	user.Username = p.Username
+	user.Picture = p.Picture
 	return user, true
 }
 

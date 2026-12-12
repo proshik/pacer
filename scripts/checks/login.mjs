@@ -174,7 +174,7 @@ try {
         const a = await evaluate(`(() => ({
             box: !document.getElementById("authBox").hidden,
             login: !document.getElementById("loginButton").hidden,
-            logout: !document.getElementById("logoutButton").hidden,
+            logout: document.getElementById("logoutButton").offsetParent !== null,
             name: document.getElementById("authName").textContent,
             lede: document.getElementById("lede").textContent,
             note: document.getElementById("shareNote").textContent
@@ -187,19 +187,35 @@ try {
         check("login button", "leaves the page for /auth/telegram", gone.includes("/auth/telegram") || loginNavigated, gone);
     }
 
-    // B. Signed in from the session cookie: name + logout, login hidden.
+    // B. Signed in from the session cookie: avatar instead of the login
+    // button; clicking the avatar opens the panel with name and «Выйти».
     {
         meStatus = 200;
         await open({ hash: "" });
-        await waitFor(() => evaluate(`!document.getElementById("authBox").hidden && !document.getElementById("logoutButton").hidden`), 5000, "signed in state");
+        await waitFor(() => evaluate(`!document.getElementById("authBox").hidden && !document.getElementById("authAvatar").hidden`), 5000, "signed in state");
         const a = await evaluate(`(() => ({
-            name: document.getElementById("authName").textContent,
             lede: document.getElementById("lede").textContent,
             login: document.getElementById("loginButton").hidden,
-            logout: !document.getElementById("logoutButton").hidden
+            avatar: !document.getElementById("authAvatar").hidden,
+            name: document.getElementById("authName").textContent,
+            panelHidden: document.getElementById("authPanel").hidden
         }))()`);
-        check("signed in", "name shown, logout offered, login hidden", a.name === "Ann" && a.logout && a.login, a);
+        check("signed in", "avatar shown, login hidden", a.avatar && a.login, a);
         check("signed in", "greeting names the user", a.lede.startsWith("Ann,"), a.lede);
+        check("panel", "closed until the avatar is clicked", a.panelHidden, a.panelHidden);
+
+        await evaluate(`document.getElementById("authAvatar").click(), true`);
+        await waitFor(() => evaluate(`!document.getElementById("authPanel").hidden`), 3000, "panel opened");
+        const p = await evaluate(`(() => ({
+            name: document.getElementById("authName").textContent,
+            logout: !document.getElementById("logoutButton").hidden,
+            logoutVisible: document.getElementById("logoutButton").offsetParent !== null
+        }))()`);
+        check("panel", "name and logout shown", p.name === "Ann" && p.logout && p.logoutVisible, p);
+
+        await evaluate(`document.getElementById("authAvatar").click(), true`);
+        await waitFor(() => evaluate(`document.getElementById("authPanel").hidden`), 3000, "panel closed");
+        check("panel", "closes on the second click", await evaluate(`document.getElementById("authPanel").hidden`), true);
         const sectionVisible = await evaluate(`!document.getElementById("savedSection").hidden`);
         check("signed in", "saved section works without server history", sectionVisible, sectionVisible);
     }

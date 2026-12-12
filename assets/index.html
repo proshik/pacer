@@ -493,24 +493,196 @@
         }
 
         /*
-         * Вход — служебная строка сразу под строкой шапки, выровнена вправо:
-         * у шапки своя строгая геометрия (логотип, тема, три сегмента языка —
-         * одна строка вплоть до 320 px, центры в ±2 px), четвёртый контрол её
-         * ломает. После входа на месте «Войти» — имя и «Выйти».
+         * Вход — четвёртый контрол шапки, справа от языка. Не вошедший видит
+         * жёлтую пилюлю «Войти» (единственная заливка в шапке — читается как
+         * главное действие). После входа на её месте — круглая аватарка
+         * Telegram; клик открывает панель с именем и «Выйти». Панель —
+         * абсолютом вниз, наружу шапки не выпускает ничего.
          */
-        .auth {
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-            gap: var(--bar);
-            margin-block: 0 var(--space-2xs);
+        .masthead-controls {
+            position: relative;
         }
 
-        .auth-btn,
-        .auth-out {
+        .auth {
             position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .auth-btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
             min-height: 36px;
             padding: 0 var(--space-sm);
+            border: var(--bar) solid var(--mark);
+            border-radius: var(--radius);
+            background: var(--mark);
+            color: var(--mark-ink);
+            font: 800 var(--text-xs)/1 var(--font-display);
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            cursor: pointer;
+        }
+
+        .auth-btn::before {
+            content: "";
+            position: absolute;
+            inset: -4px -6px;
+        }
+
+        .auth-btn:hover {
+            background: var(--mark-press);
+            border-color: var(--mark-press);
+        }
+
+        .auth-btn:focus-visible {
+            outline: 3px solid var(--focus);
+            outline-offset: 1px;
+        }
+
+        .auth-plane {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+            flex: none;
+        }
+
+        /* На узких экранах остаётся только самолётик: текст не влезает в ряд. */
+        @media (max-width: 30rem) {
+            .auth-btn .auth-label {
+                display: none;
+            }
+
+            .auth-btn {
+                padding: 0 9px;
+            }
+        }
+
+        .auth-avatar {
+            position: relative;
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border: var(--hair) solid var(--line);
+            border-radius: 50%;
+            background: transparent;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .auth-avatar::before {
+            content: "";
+            position: absolute;
+            inset: -4px;
+        }
+
+        .auth-avatar:focus-visible {
+            outline: 3px solid var(--focus);
+            outline-offset: 1px;
+        }
+
+        .auth-avatar-img,
+        .auth-avatar-fallback {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-avatar-img {
+            object-fit: cover;
+        }
+
+        .auth-avatar-fallback {
+            background: var(--mark);
+            color: var(--mark-ink);
+            font: 800 var(--text-xs)/1 var(--font-display);
+            text-transform: uppercase;
+        }
+
+        .auth-panel {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            z-index: 40;
+            min-width: 230px;
+            padding: var(--space-sm);
+            background: var(--surface);
+            border: var(--hair) solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+        }
+
+        .auth-panel-head {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding-bottom: var(--space-sm);
+            border-bottom: var(--hair) solid var(--line);
+            margin-bottom: var(--space-2xs);
+        }
+
+        .auth-panel-pic,
+        .auth-panel-fallback {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: none;
+        }
+
+        .auth-panel-fallback {
+            background: var(--mark);
+            color: var(--mark-ink);
+            font: 800 var(--text-md)/1 var(--font-display);
+        }
+
+        .auth-panel-id {
+            display: grid;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        #authName {
+            font: 700 var(--text-sm)/1.25 var(--font-body);
+            color: var(--ink);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .auth-handle {
+            color: var(--muted);
+            font-size: var(--text-xs);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .auth-panel-row {
+            display: flex;
+            justify-content: space-between;
+            gap: var(--space-sm);
+            padding-block: var(--space-2xs);
+            color: var(--muted);
+            font-size: var(--text-xs);
+        }
+
+        .auth-panel-row .auth-val {
+            color: var(--ink);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .auth-panel .auth-out {
+            width: 100%;
+            margin-top: var(--space-2xs);
+            min-height: 36px;
             border: var(--hair) solid var(--line);
             border-radius: var(--radius);
             background: transparent;
@@ -519,37 +691,14 @@
             cursor: pointer;
         }
 
-        .auth-btn::before,
-        .auth-out::before {
-            content: "";
-            position: absolute;
-            inset: -4px -6px;
+        .auth-panel .auth-out:hover {
+            color: var(--signal);
+            border-color: var(--signal);
         }
 
-        .auth-btn:hover,
-        .auth-out:hover {
-            border-color: var(--ink);
-        }
-
-        .auth-btn:focus-visible,
-        .auth-out:focus-visible {
+        .auth-panel .auth-out:focus-visible {
             outline: 3px solid var(--focus);
             outline-offset: 1px;
-        }
-
-        .auth-user {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            max-width: 24ch;
-            color: var(--muted);
-            font: 400 var(--text-sm)/1 var(--font-body);
-        }
-
-        #authName {
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
         }
 
         .masthead-controls {
@@ -1842,6 +1991,7 @@
                 sourceLink: "Исходный код на GitHub",
                 login: "Войти",
                 loginTitle: "Войти через Telegram",
+                account: "Аккаунт",
                 logout: "Выйти",
                 loginFailed: "Войти через Telegram не получилось.",
                 loginNotConfigured: "Вход не настроен — сервер не готов."
@@ -1950,6 +2100,7 @@
                 sourceLink: "Source code on GitHub",
                 login: "Log in",
                 loginTitle: "Log in with Telegram",
+                account: "Account",
                 logout: "Log out",
                 loginFailed: "Could not log in with Telegram.",
                 loginNotConfigured: "Login isn't configured on the server."
@@ -2056,7 +2207,7 @@
 
         // Переключатели языка и темы работают и до загрузки калькулятора.
         function setInputsDisabled(disabled) {
-            document.querySelectorAll("input, button:not(.lang-option):not(.theme-toggle):not(.auth-btn):not(.auth-out)").forEach((element) => {
+            document.querySelectorAll("input, button:not(.lang-option):not(.theme-toggle):not(.auth-btn):not(.auth-out):not(.auth-avatar)").forEach((element) => {
                 element.disabled = disabled;
             });
         }
@@ -2858,6 +3009,7 @@
         // при смене языка. В браузере кнопка входа живёт в подвале со ссылкой.
         let greetingName = null;
         let signedInUser = null;
+        let authUser = null;
 
         function renderGreeting() {
             if (greetingName) {
@@ -2865,29 +3017,67 @@
             }
         }
 
+        // Аватарка: фото Telegram или инициал имени. img со сломанным src
+        // подменяется на фолбэк-кружок с буквой.
+        function renderAvatar(imgId, fallbackId, user) {
+            const img = byId(imgId);
+            const fallback = byId(fallbackId);
+            if (user.picture) {
+                img.hidden = false;
+                fallback.hidden = true;
+                if (img.getAttribute("src") !== user.picture) {
+                    img.src = user.picture;
+                }
+                img.onerror = () => {
+                    img.hidden = true;
+                    fallback.hidden = false;
+                    fallback.textContent = (user.firstName || "?").charAt(0).toUpperCase();
+                };
+            } else {
+                img.hidden = true;
+                img.removeAttribute("src");
+                fallback.hidden = false;
+                fallback.textContent = (user.firstName || "?").charAt(0).toUpperCase();
+            }
+        }
+
+        function openAuthPanel() {
+            byId("authPanel").hidden = false;
+            byId("authAvatar").setAttribute("aria-expanded", "true");
+        }
+
+        function closeAuthPanel() {
+            const panel = byId("authPanel");
+            if (!panel.hidden) {
+                panel.hidden = true;
+                byId("authAvatar").setAttribute("aria-expanded", "false");
+            }
+        }
+
         function renderAuth() {
             const box = byId("authBox");
             const login = byId("loginButton");
-            const logout = byId("logoutButton");
-            const status = byId("authStatus");
-            const name = byId("authName");
+            const avatar = byId("authAvatar");
 
             if (telegramLaunch.has("tgWebAppData")) {
                 // Внутри Telegram личность уже есть — кнопка входа не нужна.
                 box.hidden = true;
+                closeAuthPanel();
                 return;
             }
             box.hidden = false;
             if (signedInUser) {
                 login.hidden = true;
-                logout.hidden = false;
-                status.hidden = false;
-                name.textContent = signedInUser;
+                avatar.hidden = false;
+                renderAvatar("authAvatarImg", "authAvatarFallback", authUser);
+                renderAvatar("authPanelPic", "authPanelFallback", authUser);
+                byId("authName").textContent = authUser.firstName;
+                byId("authHandle").textContent = authUser.username ? "@" + authUser.username : "";
+                byId("authTgId").textContent = String(authUser.id);
             } else {
                 login.hidden = false;
-                logout.hidden = true;
-                status.hidden = true;
-                name.textContent = "";
+                avatar.hidden = true;
+                closeAuthPanel();
             }
         }
 
@@ -2904,6 +3094,9 @@
                 if (response.ok) {
                     const user = (await response.json()).user;
                     if (user && user.first_name) {
+                        // /api/v1/me отдаёт snake_case (контракт initData) —
+                        // приводим к внутреннему camelCase.
+                        authUser = {id: user.id, firstName: user.first_name, username: user.username || "", picture: user.photo_url || ""};
                         greetingName = user.first_name;
                         signedInUser = user.first_name;
                         renderGreeting();
@@ -2916,6 +3109,16 @@
             }
             renderAuth();
             return signedIn;
+        }
+
+        function toggleAuthPanel() {
+            const panel = byId("authPanel");
+            if (panel.hidden) {
+                renderAvatar("authPanelPic", "authPanelFallback", authUser);
+                openAuthPanel();
+            } else {
+                closeAuthPanel();
+            }
         }
 
         function startLogin() {
@@ -3429,7 +3632,18 @@
             startRuns(signedIn);
 
             byId("loginButton").addEventListener("click", startLogin);
+            byId("authAvatar").addEventListener("click", toggleAuthPanel);
             byId("logoutButton").addEventListener("click", finishLogout);
+            document.addEventListener("click", (event) => {
+                if (!event.target.closest("#authBox")) {
+                    closeAuthPanel();
+                }
+            });
+            document.addEventListener("keydown", (event) => {
+                if (event.key === "Escape") {
+                    closeAuthPanel();
+                }
+            });
             applyLoginHint();
         });
     </script>
@@ -3449,14 +3663,32 @@
                 <button type="button" class="lang-option" data-lang="ru" lang="ru" title="Русский" aria-pressed="false">RU</button>
                 <button type="button" class="lang-option" data-lang="en" lang="en" title="English" aria-pressed="false">EN</button>
             </div>
+            <div id="authBox" class="auth" hidden>
+                <button type="button" id="loginButton" class="auth-btn" data-i18n="login" data-i18n-label="loginTitle" hidden>
+                    <svg class="auth-plane" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M21.4 2.6 3.3 9.9c-.9.4-.9 1.6.1 1.9l4.4 1.4 1.7 5.2c.3.9 1.4 1.1 2 .4l2.5-2.7 4.1 3c.8.6 1.9.1 2.1-.9l2.9-14.3c.2-1-.8-1.8-1.7-1.3zM8.5 12.9l8.6-7.7-6.9 8.9-.3 2.3-1.4-3.5z"/></svg>
+                    <span class="auth-label" data-i18n="login">Войти</span>
+                </button>
+                <button type="button" id="authAvatar" class="auth-avatar" data-i18n-label="account" aria-haspopup="true" aria-expanded="false" hidden>
+                    <img id="authAvatarImg" class="auth-avatar-img" alt="" hidden>
+                    <span id="authAvatarFallback" class="auth-avatar-fallback" hidden></span>
+                </button>
+                <div id="authPanel" class="auth-panel" hidden>
+                    <div class="auth-panel-head">
+                        <img id="authPanelPic" class="auth-panel-pic" alt="" hidden>
+                        <span id="authPanelFallback" class="auth-panel-fallback" hidden></span>
+                        <div class="auth-panel-id">
+                            <span id="authName" class="auth-name"></span>
+                            <span id="authHandle" class="auth-handle"></span>
+                        </div>
+                    </div>
+                    <div class="auth-panel-row">
+                        <span>Telegram ID</span>
+                        <span id="authTgId" class="auth-val"></span>
+                    </div>
+                    <button type="button" id="logoutButton" class="auth-out" data-i18n="logout">Выйти</button>
+                </div>
+            </div>
         </div>
-    </div>
-    <div id="authBox" class="auth" hidden>
-        <button type="button" id="loginButton" class="auth-btn" data-i18n="login" data-i18n-label="loginTitle">Войти</button>
-        <span id="authStatus" class="auth-user" hidden>
-            <span id="authName"></span>
-            <button type="button" id="logoutButton" class="auth-out" data-i18n="logout">Выйти</button>
-        </span>
     </div>
     <h1 id="planLine" class="plan-line">Полумарафон за 1:25:39</h1>
     <p id="lede" data-i18n="lede">Задайте дистанцию и время или темп, и Pacer посчитает второе.</p>

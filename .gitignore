@@ -115,3 +115,8 @@ go.work.sum
 
 # артефакты playwright-mcp сессии
 .playwright-mcp/
+
+# скриншоты playwright в корне
+/*.png
+!icon-*.png
+!apple-touch-icon.png

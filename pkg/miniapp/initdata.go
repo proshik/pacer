@@ -30,6 +30,7 @@ type User struct {
 	Username     string `json:"username,omitempty"`
 	LanguageCode string `json:"language_code,omitempty"`
 	IsPremium    bool   `json:"is_premium,omitempty"`
+	PhotoURL     string `json:"photo_url,omitempty"`
 }
 
 // InitData is the verified launch data of one Mini App session.
