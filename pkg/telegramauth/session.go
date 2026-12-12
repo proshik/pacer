@@ -21,7 +21,7 @@ const (
 	sessionCookieName   = "pacer_session"
 	stateCookieName     = "pacer_oidc_state"
 	verifierCookieName  = "pacer_oidc_verifier"
-	sessionTTL          = 30 * 24 * time.Hour
+	DefaultSessionTTL   = 30 * 24 * time.Hour
 	authCookieMaxAgeSec = 600
 )
 
@@ -78,9 +78,10 @@ func splitSigned(value string) (payload []byte, mac []byte, err error) {
 	return payload, mac, nil
 }
 
-// IssueSession writes the session cookie for user on w.
-func IssueSession(w http.ResponseWriter, user TelegramUser, key []byte, secure bool) {
-	expires := time.Now().Add(sessionTTL)
+// IssueSession writes the session cookie for user on w. ttl is how long the
+// session (and the cookie) lives.
+func IssueSession(w http.ResponseWriter, user TelegramUser, key []byte, secure bool, ttl time.Duration) {
+	expires := time.Now().Add(ttl)
 	payload, _ := json.Marshal(sessionPayload{
 		ID:       user.ID,
 		Name:     user.FirstName,
@@ -93,7 +94,7 @@ func IssueSession(w http.ResponseWriter, user TelegramUser, key []byte, secure b
 		Name:     sessionCookieName,
 		Value:    value,
 		Path:     "/",
-		MaxAge:   int(sessionTTL.Seconds()),
+		MaxAge:   int(ttl.Seconds()),
 		HttpOnly: true,
 		SameSite: http.SameSiteLaxMode,
 		Secure:   secure,

@@ -20,6 +20,7 @@ func registerAuthRoutes(
 	mux *http.ServeMux,
 	client *telegramauth.OIDCClient,
 	sessionKey []byte,
+	sessionTTL time.Duration,
 	secureCookies bool,
 ) {
 	if client == nil {
@@ -82,7 +83,7 @@ func registerAuthRoutes(
 			return
 		}
 
-		telegramauth.IssueSession(w, *user, sessionKey, secureCookies)
+		telegramauth.IssueSession(w, *user, sessionKey, secureCookies, sessionTTL)
 		http.Redirect(w, r, "/", http.StatusFound)
 	})
 

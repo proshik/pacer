@@ -12,6 +12,7 @@ import (
 	"strings"
 	"testing"
 	"testing/fstest"
+	"time"
 )
 
 func newTestHandler(t *testing.T) http.Handler {
@@ -38,7 +39,7 @@ func newTestHandlerWith(t *testing.T, debugMode bool, store *history.Store) http
 		"assets/index.html": &fstest.MapFile{Data: page},
 	}
 
-	handler, err := NewHandler(debugMode, "token", "pacer.example.com", nil, calculator.NewService(), store, nil, assets, nil, nil)
+	handler, err := NewHandler(debugMode, "token", "pacer.example.com", nil, calculator.NewService(), store, nil, assets, nil, nil, 24*time.Hour)
 	if err != nil {
 		t.Fatalf("create test handler: %v", err)
 	}

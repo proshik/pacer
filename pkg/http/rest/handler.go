@@ -52,6 +52,7 @@ func NewHandler(
 	a fs.FS,
 	oidcClient *telegramauth.OIDCClient,
 	sessionKey []byte,
+	sessionTTL time.Duration,
 ) (http.Handler, error) {
 	serveMux := http.NewServeMux()
 	serveMux.HandleFunc("/healthz", healthCheck)
@@ -70,7 +71,7 @@ func NewHandler(
 	serveMux.HandleFunc("POST /api/v1/runs", saveRunHandler(tgToken, store, m, sessionKey))
 	serveMux.HandleFunc("DELETE /api/v1/runs/{id}", deleteRunHandler(tgToken, store, m, sessionKey))
 
-	registerAuthRoutes(serveMux, oidcClient, sessionKey, !debugMode)
+	registerAuthRoutes(serveMux, oidcClient, sessionKey, sessionTTL, !debugMode)
 
 	if !debugMode {
 		// handle telegram web hook messages

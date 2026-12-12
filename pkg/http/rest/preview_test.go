@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 	"testing/fstest"
+	"time"
 
 	"gorun/pkg/calculator"
 )
@@ -24,7 +25,7 @@ func newPreviewHandler(t *testing.T, page string) http.Handler {
 	t.Helper()
 
 	assets := fstest.MapFS{"assets/index.html": &fstest.MapFile{Data: []byte(page)}}
-	handler, err := NewHandler(true, "token", "pacer.example.com", nil, calculator.NewService(), nil, nil, assets, nil, nil)
+	handler, err := NewHandler(true, "token", "pacer.example.com", nil, calculator.NewService(), nil, nil, assets, nil, nil, 24*time.Hour)
 	if err != nil {
 		t.Fatalf("create handler: %v", err)
 	}

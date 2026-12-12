@@ -87,7 +87,7 @@ func newLoginTestHandler(t *testing.T, tokenServer *httptest.Server, issuer, cli
 	}
 
 	client := telegramauth.NewOIDCClient(tokenServer.URL, clientID, "secret", "https://app.test/auth/telegram/callback", issuer)
-	handler, err := NewHandler(!secureCookies, "token", "pacer.example.com", nil, nil, store, nil, fstestMapFS(t), client, sessionKey)
+	handler, err := NewHandler(!secureCookies, "token", "pacer.example.com", nil, nil, store, nil, fstestMapFS(t), client, sessionKey, 24*time.Hour)
 	if err != nil {
 		t.Fatalf("build handler: %v", err)
 	}
@@ -229,7 +229,7 @@ func TestLoginDisabledAnswersNotConfigured(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = store.Close() })
 
-	handler, err := NewHandler(true, "token", "pacer.example.com", nil, nil, store, nil, fstestMapFS(t), nil, nil)
+	handler, err := NewHandler(true, "token", "pacer.example.com", nil, nil, store, nil, fstestMapFS(t), nil, nil, 24*time.Hour)
 	if err != nil {
 		t.Fatalf("build handler: %v", err)
 	}
@@ -302,7 +302,7 @@ func TestRunsAcceptASessionCookie(t *testing.T) {
 	// A session signed with a different key is not this user.
 	wrongKey := telegramauth.DeriveSessionKey("other", "")
 	w := httptest.NewRecorder()
-	telegramauth.IssueSession(w, telegramauth.TelegramUser{ID: 99, FirstName: "X"}, wrongKey, false)
+	telegramauth.IssueSession(w, telegramauth.TelegramUser{ID: 99, FirstName: "X"}, wrongKey, false, time.Hour)
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/runs", nil)
 	for _, c := range w.Result().Cookies() {
 		req.AddCookie(c)

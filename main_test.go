@@ -3,11 +3,13 @@ package main
 import (
 	"context"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
 
+	"gorun/pkg/telegramauth"
 	"gorun/pkg/wasmcalc"
 )
 
@@ -195,7 +197,7 @@ func TestNewTelegramLoginDefaultsAndDisabled(t *testing.T) {
 	t.Setenv("TELEGRAM_CLIENT_SECRET", "")
 	t.Setenv("SESSION_SECRET", "")
 
-	client, key, err := newTelegramLogin("https://pacer.example.com", "token")
+	client, key, ttl, err := newTelegramLogin("https://pacer.example.com", "token")
 	if err != nil {
 		t.Fatalf("login with creds unset: %v", err)
 	}
@@ -205,13 +207,16 @@ func TestNewTelegramLoginDefaultsAndDisabled(t *testing.T) {
 	if len(key) != 32 {
 		t.Errorf("session key length = %d, want 32 (sha256)", len(key))
 	}
+	if ttl != telegramauth.DefaultSessionTTL {
+		t.Errorf("default session ttl = %s, want %s", ttl, telegramauth.DefaultSessionTTL)
+	}
 
 	// Explicit base URL and issuer override the defaults; creds build the client.
 	t.Setenv("TELEGRAM_OAUTH_BASE_URL", "https://oauth.local.test")
 	t.Setenv("TELEGRAM_EXPECTED_ISSUER", "https://oauth.local.test")
 	t.Setenv("TELEGRAM_CLIENT_ID", "client-1")
 	t.Setenv("TELEGRAM_CLIENT_SECRET", "secret")
-	client, _, err = newTelegramLogin("https://pacer.example.com", "token")
+	client, _, _, err = newTelegramLogin("https://pacer.example.com", "token")
 	if err != nil {
 		t.Fatalf("login with overrides: %v", err)
 	}
@@ -227,7 +232,43 @@ func TestNewTelegramLoginHalfCredentialsFail(t *testing.T) {
 	t.Setenv("TELEGRAM_CLIENT_ID", "client-1")
 	t.Setenv("TELEGRAM_CLIENT_SECRET", "")
 
-	if _, _, err := newTelegramLogin("https://pacer.example.com", "token"); err == nil {
+	if _, _, _, err := newTelegramLogin("https://pacer.example.com", "token"); err == nil {
 		t.Error("half credentials: want error, got nil")
+	}
+}
+
+func TestParseSessionTTL(t *testing.T) {
+	t.Setenv("SESSION_TTL", "")
+	tests := []struct {
+		value   string
+		want    time.Duration
+		wantErr bool
+	}{
+		{value: "", want: telegramauth.DefaultSessionTTL},
+		{value: "  ", want: telegramauth.DefaultSessionTTL},
+		{value: "720h", want: 720 * time.Hour},
+		{value: "30d", want: 30 * 24 * time.Hour},
+		{value: "12h", want: 12 * time.Hour},
+		{value: "0d", want: telegramauth.DefaultSessionTTL, wantErr: true},
+		{value: "-5d", want: telegramauth.DefaultSessionTTL, wantErr: true},
+		{value: "soon", want: telegramauth.DefaultSessionTTL, wantErr: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.value, func(t *testing.T) {
+			got, err := parseSessionTTL(tt.value)
+			if got != tt.want || (err != nil) != tt.wantErr {
+				t.Fatalf("parseSessionTTL(%q) = %s, %v; want %s, err %v", tt.value, got, err, tt.want, tt.wantErr)
+			}
+		})
+	}
+
+	// The parse feeds IssueSession: a custom ttl must land in the cookie.
+	w := httptest.NewRecorder()
+	telegramauth.IssueSession(w, telegramauth.TelegramUser{ID: 1, FirstName: "T"}, []byte("k"), false, 720*time.Hour)
+	for _, c := range w.Result().Cookies() {
+		if c.Name == "pacer_session" && c.MaxAge != 720*3600 {
+			t.Errorf("cookie max age = %d, want %d", c.MaxAge, 720*3600)
+		}
 	}
 }

@@ -212,7 +212,7 @@ func TestSessionCookieRoundTrip(t *testing.T) {
 
 	for _, secure := range secureCases {
 		w := httptest.NewRecorder()
-		IssueSession(w, TelegramUser{ID: 42, FirstName: "Ann", Username: "ann"}, key, secure)
+		IssueSession(w, TelegramUser{ID: 42, FirstName: "Ann", Username: "ann"}, key, secure, DefaultSessionTTL)
 
 		cookie := w.Result().Cookies()
 		var session *http.Cookie
@@ -228,8 +228,8 @@ func TestSessionCookieRoundTrip(t *testing.T) {
 		if session.HttpOnly != true || session.SameSite != http.SameSiteLaxMode || session.Secure != secure {
 			t.Errorf("cookie attrs = %+v, want HttpOnly, SameSiteLax, Secure=%v", cookieAttrs(session), secure)
 		}
-		if session.MaxAge != int(sessionTTL.Seconds()) {
-			t.Errorf("cookie max age = %d, want %d", session.MaxAge, int(sessionTTL.Seconds()))
+		if session.MaxAge != int(DefaultSessionTTL.Seconds()) {
+			t.Errorf("cookie max age = %d, want %d", session.MaxAge, int(DefaultSessionTTL.Seconds()))
 		}
 
 		req := httptest.NewRequest(http.MethodGet, "/", nil)
@@ -246,7 +246,7 @@ func TestSessionRejectsTamperingAndExpiry(t *testing.T) {
 	wrongKey := DeriveSessionKey("other", "")
 
 	w := httptest.NewRecorder()
-	IssueSession(w, TelegramUser{ID: 7, FirstName: "Bohdan"}, goodKey, false)
+	IssueSession(w, TelegramUser{ID: 7, FirstName: "Bohdan"}, goodKey, false, DefaultSessionTTL)
 	cookie := w.Result().Cookies()[0]
 
 	req := httptest.NewRequest(http.MethodGet, "/", nil)

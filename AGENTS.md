@@ -350,7 +350,7 @@ locked». Все маршруты `/api/v1/runs` требуют `Authorization: 
 **отсутствующие** ключи (самописный парсер `loadDotEnvIfExists`, понимает префикс `export ` и
 кавычки). Окружение всегда важнее `.env`. `PORT`, `TELEGRAM_TOKEN`, `HOST` обязательны — без
 любого из них процесс завершается; `DEBUG` и `LOG_LEVEL` опциональны (`LOG_LEVEL`
-перекрывает уровень, вытекающий из `DEBUG`). `CALC_ENGINE` выбирает движок расчёта, `DB_PATH` включает историю, `METRICS_ADDR` — листенер метрик, `TELEGRAM_OAUTH_BASE_URL`/`TELEGRAM_EXPECTED_ISSUER` (по умолчанию `https://oauth.telegram.org`), `TELEGRAM_CLIENT_ID`/`TELEGRAM_CLIENT_SECRET` (креды Login Widget из BotFather) включают вход через Telegram в браузере; `SESSION_SECRET` — ключ куки `pacer_session`, пустой выводится из `TELEGRAM_TOKEN`. Без кредов вход выключен; Mini App не трогается.
+перекрывает уровень, вытекающий из `DEBUG`). `CALC_ENGINE` выбирает движок расчёта, `DB_PATH` включает историю, `METRICS_ADDR` — листенер метрик, `TELEGRAM_OAUTH_BASE_URL`/`TELEGRAM_EXPECTED_ISSUER` (по умолчанию `https://oauth.telegram.org`), `TELEGRAM_CLIENT_ID`/`TELEGRAM_CLIENT_SECRET` (креды Login Widget из BotFather) включают вход через Telegram в браузере; `SESSION_SECRET` — ключ куки `pacer_session`, пустой выводится из `TELEGRAM_TOKEN`; `SESSION_TTL` — жизнь сессии (длительность Go или `30d`), дефолт 30 дней. Без кредов вход выключен; Mini App не трогается.
 `KRILL_METRICS_TOKEN` — его Bearer-токен, `TELEGRAM_WEBHOOK_CHECK_INTERVAL` — частоту проверки вебхука.
 
 Пакеты `pkg/...` возвращают ошибки — никаких `panic`/`log.Fatal`; из процесса выходит только

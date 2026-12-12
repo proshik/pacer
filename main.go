@@ -109,14 +109,14 @@ func main() {
 	}
 	slog.Info("saved runs history", "enabled", store != nil)
 
-	oidcClient, sessionKey, loginErr := newTelegramLogin(host, tgToken)
+	oidcClient, sessionKey, sessionTTL, loginErr := newTelegramLogin(host, tgToken)
 	if loginErr != nil {
 		slog.Error("startup failed", "err", loginErr)
 		os.Exit(1)
 	}
-	slog.Info("telegram login", "enabled", oidcClient != nil)
+	slog.Info("telegram login", "enabled", oidcClient != nil, "session_ttl", sessionTTL.String())
 
-	handler, err := rest.NewHandler(debug, tgToken, host, t, c, store, m, assets, oidcClient, sessionKey)
+	handler, err := rest.NewHandler(debug, tgToken, host, t, c, store, m, assets, oidcClient, sessionKey, sessionTTL)
 	if err != nil {
 		slog.Error("http handler init failed", "err", err)
 		os.Exit(1)
@@ -261,7 +261,32 @@ func openHistory(path string) (*history.Store, error) {
 // TELEGRAM_CLIENT_SECRET, issued by BotFather). Without them pacer works exactly
 // as before: the Mini App identity stays, the /auth routes answer 503 and the
 // page hides the login button when /api/v1/me stays 401.
-func newTelegramLogin(host, tgToken string) (*telegramauth.OIDCClient, []byte, error) {
+// parseSessionTTL reads how long a browser session lives: a Go duration
+// ("720h") or a plain day count with the d suffix ("30d"). Empty means the
+// default; a malformed or non-positive value falls back to the default and
+// reports the error for a warning.
+func parseSessionTTL(value string) (time.Duration, error) {
+	value = strings.TrimSpace(value)
+	if value == "" {
+		return telegramauth.DefaultSessionTTL, nil
+	}
+	if days, err := strconv.ParseInt(strings.TrimSuffix(value, "d"), 10, 64); err == nil && strings.HasSuffix(value, "d") {
+		if days > 0 {
+			return time.Duration(days) * 24 * time.Hour, nil
+		}
+		return telegramauth.DefaultSessionTTL, fmt.Errorf("session ttl must be positive, got %s", value)
+	}
+	ttl, err := time.ParseDuration(value)
+	if err != nil {
+		return telegramauth.DefaultSessionTTL, err
+	}
+	if ttl <= 0 {
+		return telegramauth.DefaultSessionTTL, fmt.Errorf("session ttl must be positive, got %s", value)
+	}
+	return ttl, nil
+}
+
+func newTelegramLogin(host, tgToken string) (*telegramauth.OIDCClient, []byte, time.Duration, error) {
 	baseURL := strings.TrimSpace(os.Getenv("TELEGRAM_OAUTH_BASE_URL"))
 	if baseURL == "" {
 		baseURL = "https://oauth.telegram.org"
@@ -276,10 +301,10 @@ func newTelegramLogin(host, tgToken string) (*telegramauth.OIDCClient, []byte, e
 	var client *telegramauth.OIDCClient
 	if clientID != "" || clientSecret != "" {
 		if clientID == "" || clientSecret == "" {
-			return nil, nil, fmt.Errorf("TELEGRAM_CLIENT_ID and TELEGRAM_CLIENT_SECRET must be set together")
+			return nil, nil, 0, fmt.Errorf("TELEGRAM_CLIENT_ID and TELEGRAM_CLIENT_SECRET must be set together")
 		}
 		if host == "" {
-			return nil, nil, fmt.Errorf("HOST must be set for the Telegram login redirect URI")
+			return nil, nil, 0, fmt.Errorf("HOST must be set for the Telegram login redirect URI")
 		}
 		redirectURI := strings.TrimRight(host, "/") + "/auth/telegram/callback"
 		client = telegramauth.NewOIDCClient(baseURL, clientID, clientSecret, redirectURI, issuer)
@@ -287,7 +312,13 @@ func newTelegramLogin(host, tgToken string) (*telegramauth.OIDCClient, []byte, e
 	}
 
 	sessionKey := telegramauth.DeriveSessionKey(strings.TrimSpace(os.Getenv("SESSION_SECRET")), tgToken)
-	return client, sessionKey, nil
+
+	sessionTTL, ttlErr := parseSessionTTL(os.Getenv("SESSION_TTL"))
+	if ttlErr != nil {
+		slog.Warn("invalid SESSION_TTL value, fallback to default",
+			"value", os.Getenv("SESSION_TTL"), "fallback", sessionTTL.String(), "err", ttlErr)
+	}
+	return client, sessionKey, sessionTTL, nil
 }
 
 func requiredEnv(key string) (string, error) {
