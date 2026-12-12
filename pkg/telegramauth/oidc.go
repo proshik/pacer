@@ -120,12 +120,15 @@ type tokenResponse struct {
 // Exchange swaps the authorization code for tokens and extracts the user from
 // the id_token.
 func (c *OIDCClient) Exchange(ctx context.Context, code, verifier string) (*TelegramUser, error) {
+	// Telegram's token endpoint (docs, "Exchange Code for Tokens") wants the
+	// client credentials in a Basic Authorization header, not in the form:
+	// Authorization: Basic base64(client_id:client_secret). The body carries
+	// the grant itself plus the plain client_id.
 	form := url.Values{
 		"grant_type":    {"authorization_code"},
 		"code":          {code},
 		"redirect_uri":  {c.redirectURI},
 		"client_id":     {c.clientID},
-		"client_secret": {c.clientSecret},
 		"code_verifier": {verifier},
 	}
 
@@ -135,6 +138,7 @@ func (c *OIDCClient) Exchange(ctx context.Context, code, verifier string) (*Tele
 		return nil, fmt.Errorf("build token request: %w", err)
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.SetBasicAuth(c.clientID, c.clientSecret)
 
 	resp, err := c.http.Do(req)
 	if err != nil {

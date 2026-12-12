@@ -46,8 +46,12 @@ func stubTokenEndpoint(t *testing.T, payload map[string]any) *httptest.Server {
 			if got := r.PostForm.Get("code_verifier"); got == "" {
 				t.Error("code_verifier is empty")
 			}
-			if got := r.PostForm.Get("client_secret"); got != "secret" {
-				t.Errorf("client_secret = %q, want secret", got)
+			user, pass, ok := r.BasicAuth()
+			if !ok || user != "client-1" || pass != "secret" {
+				t.Errorf("Basic auth = %q/%q, want client-1/secret", user, pass)
+			}
+			if got := r.PostForm.Get("client_secret"); got != "" {
+				t.Error("client_secret must travel in the Basic header, not the form")
 			}
 		}
 		w.Header().Set("Content-Type", "application/json")
